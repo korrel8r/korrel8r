@@ -27,7 +27,7 @@ The user guide and reference at `doc/content/`, published at https://korrel8r.gi
 | `reference/metrics/` | `what/system-overview.md` (self-metrics) |
 
 5. Rule numbers, ticket markers (`[PLANNED]`/`[DONE]`), known-issue IDs and internal spec paths do not appear in user-facing docs. Docs describe shipped behavior only; unreleased planned behavior is not documented.
-6. Known defects that affect users are documented on the relevant guide page as limitations, and linked from `doc/dev/known-issues.md`, not the other way round.
+6. Known defects that affect users are documented on the relevant guide page as limitations.
 7. When docs and specs disagree, the code and specs are checked first: either the docs are stale (fix the docs) or the code has a bug (fix per `.ai/spec/README.md`). Docs are never silently changed to match unverified behavior.
 
 ## Configuration Surface

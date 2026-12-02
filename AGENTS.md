@@ -20,7 +20,6 @@ A change is incomplete until the specs match it.
 - **New or unimplemented behavior:** mark it `[PLANNED: #NNN]`, using the GitHub issue in `korrel8r/korrel8r`. When it ships, rewrite the rule to describe the actual behavior and change the marker to `[DONE: #NNN]`.
 - **Structural change:** update the `how/` file when you move files, rename key symbols or change data flow.
 - **Architectural choice that is costly to reverse:** add `decisions/NNNN-slug.md`.
-- **Known defects:** `doc/dev/known-issues.md` lists them (`KI-N`). The specs reference them with `[PLANNED: KI-N]`. Fixing one means updating both.
 - **Human docs:** if the architecture changes, update `ARCHITECTURE.md` too.
 
 ## Working rules

@@ -765,8 +765,8 @@ func TestGoalScope(t *testing.T) {
 	})
 }
 
-// KI-3: constraint.queryLimit is a strict cap on queries executed per goal class,
-// even when concurrent workers race to start queries for the same class.
+// TestQueryLimitStrict verifies that constraint.queryLimit is a strict cap on queries
+// executed per goal class, even when concurrent workers race to start queries for it.
 func TestQueryLimitStrict(t *testing.T) {
 	for _, limit := range []int{1, 3, 10} {
 		t.Run(fmt.Sprintf("limit=%d", limit), func(t *testing.T) {

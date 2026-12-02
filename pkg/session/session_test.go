@@ -142,8 +142,8 @@ func (m *countingManager) Get(ctx context.Context) (*Session, error) {
 	return m.Manager.Get(ctx)
 }
 
-// KI-5: middleware nested inside another session middleware must reuse the
-// session already in the request context, not re-authenticate.
+// TestMiddlewareReusesSessionInContext verifies that middleware nested inside another
+// session middleware reuses the session already in the request context.
 func TestMiddlewareReusesSessionInContext(t *testing.T) {
 	m := &countingManager{Manager: testMulti(0)}
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
