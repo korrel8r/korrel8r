@@ -24,7 +24,7 @@ If an item moves to GitHub, replace its ID with the issue number in both places.
 - **Fix options:** clear `LastErr` when the store is created or a query succeeds, and keep `ErrCount` as a cumulative counter. Alternatively, report the error only while the store is disconnected (`Store == nil`).
 - **Specs:** `what/configuration.md` rule 10, `how/engine.md`.
 
-## KI-3: `queryLimit` is a soft cap and can be exceeded by one query
+## ~~KI-3: `queryLimit` is a soft cap and can be exceeded by one query~~ (FIXED)
 
 - **Where:** `pkg/engine/traverse/traverse.go`. `nodeState.overLimit` checks `len(n.Queries) > limit` before the query runs, and `Queries.Set` is only called after `engine.Get` returns.
 - **Behavior:**

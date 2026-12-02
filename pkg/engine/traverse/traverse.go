@@ -224,9 +224,10 @@ type nodeRouting struct {
 // nodeState owns a search-owned node and its synchronization/processing state.
 // It is allocated only when the class becomes active in this search.
 type nodeState struct {
-	mu          sync.Mutex
-	*graph.Node     // Search-owned result node; reused by the returned Graph.
-	processed   int // count of result objects already rule-applied
+	mu             sync.Mutex
+	*graph.Node        // Search-owned result node; reused by the returned Graph.
+	processed      int // count of result objects already rule-applied
+	queriesStarted int // count of queries started, counted against the query limit
 }
 
 // workQueue is an unbounded, mutex-protected FIFO queue.
@@ -309,6 +310,10 @@ func newTraverser(e *engine.Engine, data *graph.Data, scopeLines []int, c *korre
 // newTraverserWithRouting creates fresh per-search state using the supplied routing.
 // Routing must be search-owned or fully initialized and immutable before sharing.
 func newTraverserWithRouting(e *engine.Engine, data *graph.Data, routing []nodeRouting, c *korrel8r.Constraint, maxDepth int) *traverser {
+	// Fill in defaults once, before any worker starts. Default modifies the constraint,
+	// so doing it lazily in each concurrent engine.Get call would be a data race.
+	// It also gives every query in the traversal the same time window and query limit.
+	c = c.Default()
 	return &traverser{
 		engine:     e,
 		data:       data,
@@ -567,7 +572,7 @@ func (t *traverser) handleQuery(ctx context.Context, ql *queryLine) {
 		return
 	}
 	n := t.getOrCreateNodeState(goalID)
-	if n.overLimit(t.constraint.GetQueryLimit(), goalClass) {
+	if !n.tryStartQuery(t.constraint.GetQueryLimit(), goalClass) {
 		return
 	}
 
@@ -630,14 +635,22 @@ func (t *traverser) handleQuery(ctx context.Context, ql *queryLine) {
 	t.applyRules(ctx, goalID, n, ql.depth+1)
 }
 
-func (n *nodeState) overLimit(limit int, class korrel8r.Class) bool {
+// tryStartQuery counts a query as started, and returns false if the node has already
+// started limit queries. A limit <= 0 means unlimited.
+//
+// The count is incremented under the node lock, before the query executes, so concurrent
+// workers cannot all pass the check before any of them has recorded its query. The limit is
+// strict: at most limit queries are started per class. Every started query is counted,
+// whether or not it succeeds or returns results.
+func (n *nodeState) tryStartQuery(limit int, class korrel8r.Class) bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if limit > 0 && len(n.Queries) > limit {
-		log.V(5).Info("Query limit reached", "class", class, "queries", len(n.Queries))
-		return true
+	if limit > 0 && n.queriesStarted >= limit {
+		log.V(5).Info("Query limit reached", "class", class, "queries", n.queriesStarted)
+		return false
 	}
-	return false
+	n.queriesStarted++
+	return true
 }
 
 // applyRules applies outgoing correlation rules to unprocessed objects in a node.

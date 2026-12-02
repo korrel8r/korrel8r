@@ -78,7 +78,8 @@ Otherwise it calls `wg.Add(1)` and queues the query.
 - A search with a `LimitError` returns **both** a graph and the error. Callers must treat `LimitError` as success.
 - `Goals` calls `RemoveEmptyGoalPaths` even when there is an error, so partial results are pruned too.
 - `scopedLine` binary-searches the goal group, then scans in reverse within it ("last scoped line wins"). This keeps line attribution stable when duplicate (start, goal, rule) lines exist.
-- `queryLimit` is checked (`len(n.Queries) > limit`) **before** a query runs, and `Queries.Set` happens after it runs. Concurrent workers can therefore overshoot the per-class query limit slightly. It is a soft cap (KI-3).
+- `queryLimit` is enforced by `nodeState.tryStartQuery`, which increments `nodeState.queriesStarted` under the node lock **before** the query runs. The cap is strict, because workers cannot all pass the check before any of them has recorded a query (KI-3 fixed). Failed and empty queries are counted too.
+- `newTraverserWithRouting` calls `Constraint.Default()` once before any worker starts. `Default` writes into the constraint, so calling it first in concurrent `engine.Get` calls was a data race. It also means every query in a search shares one time window and the default query limit of 10.
 - The result list slice header captured under the lock is safe to read after unlock, because `Result` only appends.
 - `buildGraph` sorts line IDs so result insertion order does not depend on goroutine scheduling.
 - Memory notes and measurement scripts: `doc/dev/traversal-memory.md`, `hack/profile-traversal*`, `hack/benchmark-traverse`.
