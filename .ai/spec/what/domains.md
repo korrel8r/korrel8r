@@ -25,7 +25,7 @@ Contracts for the domains built into korrel8r: their classes, query selectors, a
 11. Classes: `log:application`, `log:infrastructure`, `log:audit`.
 12. Selector: either a **container selector** (the k8s selector plus an optional `containers` array), or a LogQL expression. A LogQL selector works only against a Loki store.
 13. Store keys: `lokiStack` (a LokiStack gateway URL), `loki` (a plain Loki URL), and `direct` (a boolean, which reads container logs from the Kubernetes API). At least one of them is required.
-14. When both are configured, stored logs are tried first, and direct API access is used if the stored-log get fails. Container selectors are translated to LogQL that uses ViaQ attribute names. [PLANNED: #584]
+14. When both are configured, stored logs are tried first, and direct API access is used if the stored-log get fails. Raw LogQL queries are passed through unmodified. A container selector query is translated to LogQL by the Loki store at execution time, with the label format detected from the Loki labels API (cached per tenant, TTL minutes): ViaQ if only `kubernetes_namespace_name` is present, OTEL if only `k8s_namespace_name` is present, Both if both are present (for example a migrating LokiStack that adds OTEL stream labels to ViaQ-format logs), and ViaQ if neither is present or detection fails. Stream labels are `k8s_*` for OTEL and Both, `kubernetes_*` for ViaQ. Pod labels are matched as `|json|kubernetes_labels_<key>` for ViaQ, as structured metadata `|k8s_pod_label_<key>` with no parser for OTEL, and as `|json|k8s_pod_label_<key>="v" or kubernetes_labels_<key>="v"` for Both (unparenthesized: the LokiStack gateway LogQL parser rejects parentheses around label filters). No query is expanded into several queries, and the k8s API is not used on the Loki path. [DONE: #584]
 15. Objects are flat string maps. Attribute names are restricted to `[A-Za-z0-9_:]`, and other characters become `_`. JSON bodies are flattened. Special attributes are `body`, `timestamp` and `observed_timestamp`. Direct logs carry both the ViaQ and the OTEL attribute names. Stored logs are returned in whichever format was stored.
 
 ### metric: Prometheus time series
@@ -44,6 +44,7 @@ Contracts for the domains built into korrel8r: their classes, query selectors, a
 ### metric/alert access level
 
 23. For Prometheus-backed stores, korrel8r issues a `SelfSubjectAccessReview` as the caller, for `get` on `prometheuses/api` named `k8s` in `openshift-monitoring`. If the caller has access, the configured cluster-wide endpoint is used. Otherwise the namespace-tenancy port `9092` is used and namespace query parameters are added. The result is cached per token for 10 minutes.
+23a. For alert queries, the namespaces used for tenancy filtering (the `namespace` query parameter) are taken from each subquery's `namespace` label, or from `k8s_namespace_name` if there is no `namespace`. The value is sent as `?namespace=`, because the tenancy proxy does not understand OTEL label names. [DONE: #584]
 
 ### netflow: network flows
 
@@ -88,5 +89,5 @@ Store values are Go templates, which are expanded each time the store is (re)cre
 | Ticket | Summary |
 |---|---|
 | #154 | Trace domain: dynamic store location and tenant. |
-| #584 | Full OTEL attribute support: log selectors translate to OTEL stream labels as well as ViaQ, and log/alert/metric rules read OTEL names. In progress in PR #435. |
+| #584 | Full OTEL attribute support: log container selectors are translated by the Loki store to the ViaQ, OTEL or combined format detected in the store (pod labels matched as ViaQ body fields, OTEL structured metadata, or either), and log/alert/metric rules read OTEL names. PR #435 and follow-up. |
 | #225 | Rule from a log's trace-id field to trace spans. Depends on #584. |

@@ -172,13 +172,17 @@ func TestMetricRules_cluster(t *testing.T) {
 	require.NotNil(t, r, "missing rule AllToMetric")
 	queries, err := r.Apply(k8s.FromUnstructured(pod))
 	require.NoError(t, err)
-	require.Len(t, queries, 1)
-
-	var q = queries[0]
-	assert.Equal(t, fmt.Sprintf(`metric:metric:{namespace="%v",pod="metric-pod"}?namespace=%v`, namespace, namespace), q.String())
-
-	// The generated query must be accepted and must not fail against the store.
-	// Empty results are acceptable, errors are not.
-	resultObj := result.New(q.Class())
-	require.NoError(t, e.Get(t.Context(), q, nil, resultObj))
+	// A classic Prometheus label query and an OTEL label query.
+	want := []string{
+		fmt.Sprintf(`metric:metric:{namespace="%v",pod="metric-pod"}?namespace=%v`, namespace, namespace),
+		fmt.Sprintf(`metric:metric:{k8s_namespace_name="%v",k8s_pod_name="metric-pod"}?namespace=%v`, namespace, namespace),
+	}
+	require.Len(t, queries, len(want))
+	for i, q := range queries {
+		assert.Equal(t, want[i], q.String())
+		// The generated query must be accepted and must not fail against the store.
+		// Empty results are acceptable, errors are not.
+		resultObj := result.New(q.Class())
+		require.NoError(t, e.Get(t.Context(), q, nil, resultObj), q.String())
+	}
 }

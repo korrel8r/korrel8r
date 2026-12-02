@@ -19,7 +19,9 @@ How domain packages are structured, what helpers exist, and the non-obvious mech
 | `internal/pkg/prometheus/prometheus.go` | `EffectiveURL`, `CanAccessPrometheusAPI`, `NamespacedPort` | SelfSubjectAccessReview → port 9091 or 9092, with a 10-minute TTL cache per token. |
 | `pkg/domains/alert/alert.go` | `Store`, `alertmanagerAPIForAccess`, `namespaceInjectingTransport`, `getLokiRules` | Prometheus rules + Alertmanager + Loki ruler merge, and tenancy handling. |
 | `pkg/domains/log/log.go` | `Store = impl.TryStores`, `Query.direct` | Store list: Loki/LokiStack first, then direct. Queries are a container selector or LogQL. |
-| `pkg/domains/log/direct_store.go` | `newDirectStore` | Reads pod logs through the k8s API. |
+| `pkg/domains/log/direct_store.go` | `newDirectStore`, `ContainerSelector.LogQL(Dialect)` | Reads pod logs through the k8s API. `LogQL` builds a ViaQ, OTEL or both-format query from a selector (`dialectFormats`). |
+| `pkg/domains/log/loki_store.go`, `dialect.go` | `lokiStore.Get`, `dialectDetector.Detect`, `Dialect` | Loki/LokiStack stores. Selector queries are translated per detected format (`GET /loki/api/v1/labels`, per-tenant TTL cache): ViaQ, OTEL, or Both. Raw LogQL is passed through. |
+| `internal/pkg/loki/loki.go` | `Client.Labels`, `Get`, `GetStack` | Loki HTTP client. |
 | `pkg/domains/metric/metric.go`, `query.go` | `Store.queryTarget`, query parsing with `?namespace=` | Chooses the cluster or namespaced URL. Uses metricsql to parse PromQL. |
 | `pkg/domains/trace/tempo.go` | Tempo client | TraceQL and trace-ID queries. |
 

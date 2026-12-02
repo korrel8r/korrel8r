@@ -158,8 +158,6 @@ func NewQuery(query string) (*Query, error) {
 	var direct ContainerSelector
 	if err := impl.Unmarshal([]byte(selector), &direct); err == nil {
 		q.direct = &direct
-		// FIXME defer LogQL conversion to store, when we know the label sets in use.
-		q.logQL = q.direct.LogQL()
 	} else { // Otherwise assume LogQL
 		q.logQL = selector
 	}

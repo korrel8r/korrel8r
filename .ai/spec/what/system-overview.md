@@ -62,6 +62,6 @@ Korrel8r correlates Kubernetes resources and observability signals. It starts fr
 |---|---|
 | #279 | Support wildcard goal class names for `POST /lists/goals`. |
 | #268 | Allow cluster integration tests without requiring an external cluster. |
-| #584 | Full OTEL attribute support for log, metric and alert correlation (PR #435). |
+| #584 | Full OTEL attribute support for log, metric and alert correlation (PR #435 and store-level dialect detection). |
 | #225 | Follow the trace-id field from logs to trace spans. Depends on #584. |
 | #154 | Trace domain: handle a dynamic store location and tenant. |
