@@ -764,3 +764,40 @@ func TestGoalScope(t *testing.T) {
 		assert.Error(t, err)
 	})
 }
+
+// KI-3: constraint.queryLimit is a strict cap on queries executed per goal class,
+// even when concurrent workers race to start queries for the same class.
+func TestQueryLimitStrict(t *testing.T) {
+	for _, limit := range []int{1, 3, 10} {
+		t.Run(fmt.Sprintf("limit=%d", limit), func(t *testing.T) {
+			b := mock.NewBuilder("d")
+			var calls atomic.Int64
+			store := b.Store("d", nil).(*mock.Store)
+			store.Delay = time.Millisecond // Let workers overlap.
+			store.AddLookup(func(q korrel8r.Query) ([]korrel8r.Object, error) {
+				if q.Class() == b.Class("d:b") {
+					calls.Add(1)
+				}
+				return nil, nil
+			})
+			// Each start object generates a distinct query for class d:b.
+			rule := b.Rule("ab", "d:a", "d:b", mock.ApplyFunc(func(o korrel8r.Object) ([]korrel8r.Query, error) {
+				return []korrel8r.Query{b.Query("d:b", fmt.Sprint("q", o), o)}, nil
+			}))
+			e, err := engine.Build().Rules(rule).Stores(store).Engine()
+			require.NoError(t, err)
+
+			var objects []korrel8r.Object
+			for i := range 50 {
+				objects = append(objects, i)
+			}
+			g, err := Neighbors(context.Background(), e, Start{
+				Class: b.Class("d:a"), Objects: objects,
+				Constraint: &korrel8r.Constraint{QueryLimit: &limit},
+			}, 1)
+			require.NoError(t, err)
+			require.NotNil(t, g)
+			assert.EqualValues(t, limit, calls.Load(), "exactly queryLimit queries must run for the class")
+		})
+	}
+}
