@@ -57,5 +57,5 @@ engine.Build()
 - `storeHolders.Add` ignores configs that are `DeepEqual` to an existing one.
 - `StoreFor` returns nil when there are no stores, but `Get` returns the error "no stores found for domain X".
 - `Builder.GetDomains` panics if it is called before any domain is added.
-- `LastErr` and `ErrCount` on a holder are never reset, so `GET /domains` keeps showing the last error after recovery (KI-2).
+- `LastErr` is cleared when the store is successfully (re-)created; `ErrCount` is cumulative and never reset (KI-2 fixed).
 - Every session builds its own engine. Engine construction cost, including k8s discovery and store `Ensure`, is paid once per user session.

@@ -33,7 +33,7 @@ func (e *AuthError) Unwrap() error { return e.Err }
 
 // Session holds per-user state including engine, console state, and configuration.
 type Session struct {
-	ID       string // Session ID - a username or hashed authorization token.
+	ID       string // Session ID: the username for per-user sessions, or "" for the shared session.
 	Engine   *engine.Engine
 	lastUsed atomic.Int64 // UnixNano timestamp for expiration, atomic for lock-free access.
 	*consoleEvents
@@ -181,6 +181,11 @@ type sessionKey struct{}
 // Returns the request and cancel function for the timeout
 func UpdateRequest(req *http.Request, sessions Manager) (*http.Request, func(), error) {
 	ctx := req.Context()
+	if s := FromContext(ctx); s != nil {
+		// Session already resolved by an outer middleware (e.g. MCP over HTTP wrapping the
+		// REST mux). Reuse it: skip re-authentication and re-applying the request timeout.
+		return req, func() {}, nil
+	}
 	ctx = auth.WithToken(ctx, auth.HeaderToken(req.Header))
 	ss, err := sessions.Get(ctx)
 	if err != nil {

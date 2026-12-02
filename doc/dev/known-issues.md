@@ -17,7 +17,7 @@ If an item moves to GitHub, replace its ID with the issue number in both places.
   - deprecate and remove the option and the flag.
 - **Specs:** `what/rest-api.md` rule 3, `what/cli.md` rule 5.
 
-## KI-2: Store error state is never cleared
+## ~~KI-2: Store error state is never cleared~~ (FIXED)
 
 - **Where:** `pkg/engine/stores.go`. `storeHolder.LastErr` and `ErrCount` are set in `recordErrorLH` and never reset.
 - **Behavior:** after a store recovers, `GET /domains`, `korrel8r stores` and the MCP `list_domains` tool still report its old `error`, which looks like a current failure.
@@ -44,7 +44,7 @@ If an item moves to GitHub, replace its ID with the issue number in both places.
 - **Fix options:** pick one policy. Fatal is probably right for compiled rules, because the set of domains is fixed at build time. A test in `pkg/rules/quickrules` can enforce it. Then make both code paths behave the same way.
 - **Specs:** `what/rules.md` rules 5–7, `how/rules-implementation.md`.
 
-## KI-5: MCP over HTTP runs the session/auth middleware twice per tool call
+## ~~KI-5: MCP over HTTP runs the session/auth middleware twice per tool call~~ (FIXED)
 
 - **Where:** `cmd/korrel8r/web.go`. `/mcp` is wrapped in `session.Middleware`, and the internal `mcpRouter` built by `rest.New` wraps every route in it again.
 - **Behavior:** every tool call does the session lookup, the request-timeout setup and the TokenReview cache check twice. Each layer also applies `requestTimeout`.
@@ -53,7 +53,7 @@ If an item moves to GitHub, replace its ID with the issue number in both places.
   - leave `/mcp` unwrapped and rely on the inner middleware. That would mean adding authentication for the MCP transport itself.
 - **Specs:** `how/server-stack.md` (Implementation Notes).
 
-## KI-6: Stale doc comment on `Session.ID`
+## ~~KI-6: Stale doc comment on `Session.ID`~~ (FIXED)
 
 - **Where:** `pkg/session/session.go`. The comment says the ID is "a username or hashed authorization token", but `poolManager` keys sessions by username only, and the shared session uses `""`.
 - **Fix:** correct the comment.

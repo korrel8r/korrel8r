@@ -150,6 +150,7 @@ func (s *storeHolder) ensureLH() (_ korrel8r.Store, err error) {
 		s.Store = nil
 	}
 	if err == nil {
+		s.LastErr = nil // Store recovered, clear the stale error. ErrCount remains cumulative.
 		log.V(2).Info("Engine: Store connected", "domain", s.Domain().Name(), "config", s.Original)
 	}
 	return s.Store, err

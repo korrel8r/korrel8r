@@ -19,7 +19,7 @@ Authentication, per-user session isolation, credential forwarding to stores, TLS
 
 ### Sessions
 
-8. Sessions are keyed by **username**, not by token. (The `Session.ID` doc comment is stale. [PLANNED: KI-6]) One user with several tokens shares a session. Different users never share one.
+8. Sessions are keyed by **username**, not by token. One user with several tokens shares a session. Different users never share one. [DONE: KI-6]
 9. Each session has its own engine, built from the same configuration, together with its own store connections, rule-graph state and console state.
 10. Concurrent first requests for the same user create exactly one session. If session creation fails, the next request retries.
 11. With `tuning.sessionTimeout` > 0, sessions idle longer than the timeout are discarded. Cleanup runs opportunistically during requests, at most once per timeout interval, so idle sessions may persist longer on an idle server.
