@@ -16,7 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// KI-2: a recovered store must not keep reporting its old error.
+// TestStoreErrorClearedOnRecovery verifies that a recovered store stops reporting its old error.
 func TestStoreErrorClearedOnRecovery(t *testing.T) {
 	d := mock.NewDomain("mock")
 	file := filepath.Join(t.TempDir(), "store.yaml")

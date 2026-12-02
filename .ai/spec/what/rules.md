@@ -10,7 +10,7 @@ Rules express relationships between classes. A correlation rule maps a start obj
 2. Applying a rule renders a template against the start object. Each non-blank output line MUST be a valid query string in one of the goal domains. Whitespace-only output means the rule does not apply.
 3. An invalid generated query, a template error, or a panic during application makes that rule produce no queries for that object. It MUST NOT abort the search or affect other rules. Template rules recover from panics.
 4. Rule names are unique across all sources, configuration and compiled. A duplicate name is a fatal engine-build error.
-5. A rule (configuration or compiled) whose start or goal domain is not registered is a fatal error. For configuration rules it fails the engine build; for compiled rules it panics at load, since the set of domains is fixed at build time and the error can never recover. [DONE: KI-4]
+5. A rule (configuration or compiled) whose start or goal domain is not registered is a fatal error. For configuration rules it fails the engine build; for compiled rules it panics at load, since the set of domains is fixed at build time and the error can never recover.
 6. A named class that does not exist in the domain is **not** an error, because different clusters have different custom resources. The class is dropped from the rule. If the start or goal set ends up empty, the rule is dropped. Missing classes are collected and logged as a single report.
 
 ### Rule sources

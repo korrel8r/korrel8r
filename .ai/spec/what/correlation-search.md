@@ -30,7 +30,7 @@ How korrel8r searches the rule graph from a start point and builds a result grap
 ### Limits
 
 15. `constraint.limit` caps the objects returned per query (store-side).
-16. `constraint.queryLimit` caps the queries executed per goal class. The default is 10. Queries beyond the cap are skipped silently, and no truncation is reported. The cap is strict: a query is counted as started before it runs, so at most `queryLimit` queries are started per class, even with concurrent workers. Every started query counts, including queries that fail or return nothing. [DONE: KI-3]
+16. `constraint.queryLimit` caps the queries executed per goal class. The default is 10. Queries beyond the cap are skipped silently, and no truncation is reported. The cap is strict: a query is counted as started before it runs, so at most `queryLimit` queries are started per class, even with concurrent workers. Every started query counts, including queries that fail or return nothing.
 17. `totalLimit` and `totalQueryLimit` are traversal-wide budgets. The effective value is the request value capped by the server `tuning` value: `min(server, request)` when both are positive. Otherwise it is whichever one is positive, or unlimited.
 18. `totalLimit` counts unique retained objects. Duplicates of objects already held do not use budget, even after the limit has been reached.
 19. `totalQueryLimit` counts unique accepted queries, including those that returned nothing. The graph may therefore show fewer queries than the limit.
