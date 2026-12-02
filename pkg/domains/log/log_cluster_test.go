@@ -105,6 +105,12 @@ func TestLogPodQueries_cluster(t *testing.T) {
 				assert.ElementsMatch(t, want, bodies(got))
 			})
 
+			// Pod labels: ViaQ body labels, or OTEL structured metadata, depending on the store.
+			t.Run("labels", func(t *testing.T) {
+				got := getLogs(t, s, newQuery(t, `log:application:{namespace: %v, labels: {app: foo}}`, namespace), nil, n)
+				assert.Equal(t, wantBodies("box: hello", 1, n), bodies(got))
+			})
+
 			t.Run("containers", func(t *testing.T) {
 				got := getLogs(t, s, newQuery(t, `log:application:{containers: ["box","crate"], namespace: %v}`, namespace), nil, n)
 				want := append(wantBodies("box: hello", 1, n), wantBodies("crate: goodbye", 1, n)...)
@@ -194,7 +200,7 @@ func wantBodies(text string, first, last int) []string {
 
 func logger(namespace, name, text string, first, last int, containers ...string) *corev1.Pod {
 	pod := &corev1.Pod{
-		ObjectMeta: v1.ObjectMeta{Namespace: namespace, Name: name},
+		ObjectMeta: v1.ObjectMeta{Namespace: namespace, Name: name, Labels: map[string]string{"app": name}},
 		Spec:       corev1.PodSpec{},
 	}
 	for _, c := range containers {

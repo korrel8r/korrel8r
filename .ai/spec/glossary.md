@@ -27,6 +27,6 @@
 | **Session** | Per-user server state (engine, store connections, console state), keyed by the TokenReview username. |
 | **Console** | The user's OpenShift web console and its troubleshooting panel. The console bridge (`/console`, `/console/events`, `get_console`, `show_in_console`) lets an AI agent read and steer what the console shows. |
 | **Tenancy port** | The OpenShift monitoring namespace-scoped proxy port (9092), used for callers without cluster-wide monitoring access. |
-| **ViaQ / OTEL** | Two log attribute naming schemes (`kubernetes_namespace_name` vs `k8s_namespace_name`). |
+| **ViaQ / OTEL** | Two log attribute naming schemes (`kubernetes_namespace_name` vs `k8s_namespace_name`). ViaQ logs have JSON bodies with pod labels in the body. OTEL logs have pod labels as structured metadata. A migrating store can have both. |
 | **Engine** | `engine.Engine`: holds domains, stores, templates and the current rule-graph snapshot, and executes queries. |
 | **Traverser** | Per-search worker state in `pkg/engine/traverse`. |
