@@ -8,7 +8,7 @@ Problems found while writing the specs in `.ai/spec/`. Each item has a stable ID
 
 If an item moves to GitHub, replace its ID with the issue number in both places.
 
-## KI-1: `errors` graph option is accepted but ignored
+## ~~KI-1: `errors` graph option is accepted but ignored~~ (FIXED)
 
 - **Where:** `options[errors]` in `korrel8r-openapi.yaml` (the `GraphOptions` parameter), and the `--errors` flag in `cmd/korrel8r/get.go`. Nothing in `pkg/rest` reads `GraphOptions.Errors`.
 - **Behavior:** clients can ask for "non-fatal error messages", but never get any.

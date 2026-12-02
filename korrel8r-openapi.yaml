@@ -925,8 +925,3 @@ components:
             type: boolean
             x-oapi-codegen-extra-tags:
               jsonschema: "If true include full JSON results with each Query."
-          errors:
-            description: If true include non-fatal error messages.
-            type: boolean
-            x-oapi-codegen-extra-tags:
-              jsonschema: "If true include non-fatal error messages."

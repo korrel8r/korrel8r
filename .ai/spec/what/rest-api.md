@@ -26,7 +26,7 @@ The HTTP/JSON API served by `korrel8r web` under base path `/api/v1alpha1`. The 
 | `GET /console/events` | consoleEvents | Server-Sent Events stream of display requests for the browser. |
 
 2. `GET /api/v1alpha1` returns the OpenAPI spec as JSON. `GET /` returns a plain-text page that lists the version and all served paths.
-3. Graph endpoints accept the query options `options[rules]` and `options[results]` (`what/correlation-search.md` rules 25–26). `options[errors]` is accepted, but the server does not use it. [PLANNED: KI-1]
+3. Graph endpoints accept the query options `options[rules]` and `options[results]` (`what/correlation-search.md` rules 25–26). There is no `options[errors]`; it was accepted but never implemented, and has been removed. [DONE: KI-1]
 
 ### Status codes and errors
 

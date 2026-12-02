@@ -29,7 +29,6 @@ var (
 	totalQueryLimit int
 	graphOptions    = api.GraphOptions{
 		Rules:   new(false),
-		Errors:  new(false),
 		Results: new(false),
 	}
 	// Constraint values
@@ -42,7 +41,6 @@ func startFlags(cmd *cobra.Command) {
 	cmd.Flags().StringArrayVar(&objects, "object", nil, "Serialized start object, can be multiple.")
 	cmd.Flags().BoolVar(graphOptions.Rules, "rules", false, "Include rule names in returned graph")
 	cmd.Flags().BoolVar(graphOptions.Results, "results", false, "Include complete query results in graph")
-	cmd.Flags().BoolVar(graphOptions.Errors, "errors", false, "Include non-fatal errors in graph")
 }
 
 func constraintFlags(cmd *cobra.Command) {
