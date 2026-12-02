@@ -14,7 +14,6 @@ korrel8r goals GOAL [GOAL...] [flags]
 
 ```
       --class string            Class for serialized start objects
-      --errors[=true|false]     Include non-fatal errors in graph
   -h, --help[=true|false]       help for goals
       --limit int               Limit number of results per query.
       --object stringArray      Serialized start object, can be multiple.

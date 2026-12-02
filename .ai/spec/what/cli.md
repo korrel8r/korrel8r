@@ -36,7 +36,7 @@ The `korrel8r` executable: commands, global flags and exit behavior. The generat
 | `version` | Prints the version. |
 | `doc man DIR` / `doc markdown DIR` | Generates man pages or markdown. Hidden. |
 
-5. Start flags (`neighbors`, `goals`): `-q/--query` (repeatable), `--class`, `--object` (repeatable serialized objects), and the graph options `--rules` and `--results`. `--errors` is accepted but has no effect. [PLANNED: KI-1]
+5. Start flags (`neighbors`, `goals`): `-q/--query` (repeatable), `--class`, `--object` (repeatable serialized objects), and the graph options `--rules` and `--results`. There is no `--errors` flag; it was accepted but never implemented, and has been removed. [DONE: KI-1]
 6. Constraint flags (`objects`, `neighbors`, `goals`):
    - `--limit`, `--query-limit`, `--total-limit`, `--total-query-limit`;
    - `--timeout`, which defaults to `tuning.requestTimeout`;
