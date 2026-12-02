@@ -49,7 +49,10 @@ func StatusRules(d *korrel8r.Domains) []status.Rule {
 	var result []status.Rule
 	missing := &rules.MissingClasses{}
 	for _, s := range specs {
-		start, unknown := classes(d, &classSpec{Domain: s.domain, Classes: s.classes})
+		start, unknown, err := classes(d, &classSpec{Domain: s.domain, Classes: s.classes})
+		if err != nil {
+			panic(fmt.Errorf("compiled status rule %v: %w", s.name, err))
+		}
 		missing.Add(s.name, unknown...)
 		if len(start) == 0 {
 			missing.DropStatusRule(s.name)

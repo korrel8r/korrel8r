@@ -53,7 +53,7 @@ quickrules.Rules(domains)
 
 ## Implementation Notes
 
-- Unresolvable classes are handled the same way for quickrules and config rules: they go into the `MissingClasses` report, and a rule left with no start or goal classes is dropped. One difference: an **unknown domain** in a quickrule is reported as missing (`domain:*`), but in a config rule it is a fatal build error (KI-4). A quickrule with no `applyFuncs` entry is skipped with a V(1) log message.
+- Unresolvable classes are handled the same way for quickrules and config rules: they go into the `MissingClasses` report, and a rule left with no start or goal classes is dropped. An **unknown domain** is fatal on both paths: a build error for config rules, a load-time panic for quickrules (KI-4 fixed). A quickrule with no `applyFuncs` entry is skipped with a V(1) log message.
 - An annotation error, or a name that doesn't match its function, **panics** at load time. Such errors are build bugs, and tests catch them.
 - `{%= x %}` HTML-escapes its output. Use `{%q= x %}` to JSON-quote values inside query selectors.
 - Tests: `pkg/rules/quickrules/*_test.go` are table-driven per start domain. `rules_test.go` checks the rule set as a whole, and `bench_test.go` holds the benchmarks.

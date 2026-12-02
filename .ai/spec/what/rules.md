@@ -10,7 +10,7 @@ Rules express relationships between classes. A correlation rule maps a start obj
 2. Applying a rule renders a template against the start object. Each non-blank output line MUST be a valid query string in one of the goal domains. Whitespace-only output means the rule does not apply.
 3. An invalid generated query, a template error, or a panic during application makes that rule produce no queries for that object. It MUST NOT abort the search or affect other rules. Template rules recover from panics.
 4. Rule names are unique across all sources, configuration and compiled. A duplicate name is a fatal engine-build error.
-5. A configuration rule whose start or goal domain is not registered is a fatal engine-build error. A compiled rule with an unknown domain is currently dropped instead (rule 7). [PLANNED: KI-4]
+5. A rule (configuration or compiled) whose start or goal domain is not registered is a fatal error. For configuration rules it fails the engine build; for compiled rules it panics at load, since the set of domains is fixed at build time and the error can never recover. [DONE: KI-4]
 6. A named class that does not exist in the domain is **not** an error, because different clusters have different custom resources. The class is dropped from the rule. If the start or goal set ends up empty, the rule is dropped. Missing classes are collected and logged as a single report.
 
 ### Rule sources
@@ -20,7 +20,7 @@ Rules express relationships between classes. A correlation rule maps a start obj
    - names MUST be unique;
    - `start.domain` and `goal.domain` are required.
 
-   Violations of these load checks are fatal. Unknown classes and domains are handled as in rule 6 (dropped and reported), not as fatal errors.
+   Violations of these load checks are fatal. Unknown classes are handled as in rule 6 (dropped and reported); unknown domains are fatal as in rule 5.
 8. **Configuration rules** come from the YAML `rules:` section (`what/configuration.md`). They use Go `text/template` with `missingkey=error`. Sprig functions, the engine functions (`require`, `requireAll`, `query`, `currentRule`, `k8sRouteHost`), domain-contributed functions, and named configuration `templates` are all available. They load without a rebuild.
 9. All built-in correlation rules are quickrules. `etc/korrel8r/rules/all.yaml` is intentionally empty, and kept as an include point for user rules. `etc/korrel8r/rules/_samples/` holds historical YAML equivalents for reference only. They are not loaded.
 10. Configuration rule `start.classes`/`goal.classes` may name **aliases** (`what/configuration.md` rule 6), which are expanded before rules are built.
