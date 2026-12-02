@@ -407,3 +407,43 @@ func containsString(s, substr string) bool {
 					return false
 				}())))
 }
+
+func TestClient_Labels(t *testing.T) {
+	var gotPath string
+	var gotQuery url.Values
+	status := "success"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotQuery = r.URL.Path, r.URL.Query()
+		_ = json.NewEncoder(w).Encode(map[string]any{"status": status, "data": []string{"k8s_namespace_name", "app"}})
+	}))
+	defer srv.Close()
+	base, _ := url.Parse(srv.URL)
+	c := New(srv.Client(), base)
+
+	t.Run("plain", func(t *testing.T) {
+		got, err := c.Labels(context.Background(), "", time.Time{}, time.Time{})
+		assert.NoError(t, err)
+		assert.Equal(t, []string{"k8s_namespace_name", "app"}, got)
+		assert.Equal(t, "/loki/api/v1/labels", gotPath)
+		assert.Empty(t, gotQuery.Get("start"))
+		assert.Empty(t, gotQuery.Get("end"))
+	})
+	t.Run("tenant", func(t *testing.T) {
+		_, err := c.Labels(context.Background(), "application", time.Time{}, time.Time{})
+		assert.NoError(t, err)
+		assert.Equal(t, "/api/logs/v1/application/loki/api/v1/labels", gotPath)
+	})
+	t.Run("time range", func(t *testing.T) {
+		start, end := time.Unix(100, 0), time.Unix(200, 0)
+		_, err := c.Labels(context.Background(), "", start, end)
+		assert.NoError(t, err)
+		assert.Equal(t, formatTime(start), gotQuery.Get("start"))
+		assert.Equal(t, formatTime(end), gotQuery.Get("end"))
+	})
+	t.Run("failure status", func(t *testing.T) {
+		status = "error"
+		defer func() { status = "success" }()
+		_, err := c.Labels(context.Background(), "", time.Time{}, time.Time{})
+		assert.Error(t, err)
+	})
+}

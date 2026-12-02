@@ -177,27 +177,55 @@ func (s ContainerSelector) IsContainerSelected(container string) bool {
 	return len(s.Containers) == 0 || slices.Index(s.Containers, container) >= 0
 }
 
-// LogQL returns a log QL query that is equivalent to the podSelector.
-func (p *ContainerSelector) LogQL() string {
-	w := &strings.Builder{}
-	add := func(k, v string) {
+// dialectFormat describes how a Dialect translates a selector to LogQL.
+type dialectFormat struct {
+	namespace, pod, container string // Stream label names.
+	json                      bool   // Add a "|json" stage to parse JSON log bodies.
+	podLabel                  string // Format for one pod label filter with arguments (safe key, value).
+}
+
+var dialectFormats = map[Dialect]dialectFormat{
+	ViaQ: {"kubernetes_namespace_name", "kubernetes_pod_name", "kubernetes_container_name", true,
+		`|kubernetes_labels_%[1]v=%[2]q`},
+	OTEL: {"k8s_namespace_name", "k8s_pod_name", "k8s_container_name", false,
+		`|k8s_pod_labels_%[1]v=%[2]q`},
+	// Both: OTEL stream labels find all logs, pod labels are matched in either form.
+	Both: {"k8s_namespace_name", "k8s_pod_name", "k8s_container_name", true,
+		`|k8s_pod_labels_%[1]v=%[2]q or kubernetes_labels_%[1]v=%[2]q`},
+}
+
+// LogQL returns a LogQL query for the selector, in the format of a Loki store Dialect.
+//
+// Pod labels are not stream labels. ViaQ logs have them in the JSON body as "kubernetes_labels_<key>",
+// OTEL logs have them as structured metadata "k8s_pod_labels_<key>", which must be matched before any parser.
+//
+//	ViaQ: {kubernetes_namespace_name="ns"}|json|kubernetes_labels_app="foo"
+//	OTEL: {k8s_namespace_name="ns"}|k8s_pod_labels_app="foo"
+//	Both: {k8s_namespace_name="ns"}|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"
+//
+// Note: parentheses around the "or" filter are valid in Loki itself, but the LokiStack
+// (Observatorium) gateway LogQL parser rejects them, so use the unparenthesized form.
+func (p *ContainerSelector) LogQL(d Dialect) string {
+	f := dialectFormats[d]
+	var matchers []string
+	add := func(k, op, v string) {
 		if v != "" {
-			if w.String() == "" {
-				w.WriteString("{")
-			} else {
-				w.WriteString(",")
-			}
-			fmt.Fprintf(w, "%v%q", k, v)
+			matchers = append(matchers, fmt.Sprintf("%v%v%q", k, op, v))
 		}
 	}
-	// FIXME OTEL vs. Viaq queries - need to handle OTEL after migration.
-	// Defer this till store, detect otel/viaq content using a loki labels query.
-	add("kubernetes_namespace_name=", p.Namespace)
-	add("kubernetes_pod_name=", p.Name)
-	add("kubernetes_container_name=~", strings.Join(p.Containers, "|"))
-	w.WriteString("}|json")
-	for k, v := range p.Labels {
-		fmt.Fprintf(w, "|kubernetes_labels_%v=%q", SafeLabel(k), v)
+	add(f.namespace, "=", p.Namespace)
+	add(f.pod, "=", p.Name)
+	add(f.container, "=~", strings.Join(p.Containers, "|"))
+	if len(matchers) == 0 { // A stream selector needs at least one non-empty matcher.
+		matchers = append(matchers, f.namespace+`=~".+"`)
+	}
+	w := &strings.Builder{}
+	w.WriteString("{" + strings.Join(matchers, ",") + "}")
+	if f.json {
+		w.WriteString("|json")
+	}
+	for _, label := range slices.Sorted(maps.Keys(p.Labels)) {
+		fmt.Fprintf(w, f.podLabel, SafeLabel(label), p.Labels[label])
 	}
 	return w.String()
 }

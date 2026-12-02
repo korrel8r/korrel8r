@@ -206,7 +206,7 @@ func TestQuery(t *testing.T) {
 		assert.Contains(t, query.String(), "log:application")
 	})
 
-	t.Run("Direct query", func(t *testing.T) {
+	t.Run("Direct query without logQL falls back to JSON", func(t *testing.T) {
 		class := Infrastructure
 		containerSelector := &ContainerSelector{
 			Selector: k8s.Selector{
@@ -219,11 +219,9 @@ func TestQuery(t *testing.T) {
 		query := &Query{
 			class:  class,
 			direct: containerSelector,
-			logQL:  containerSelector.LogQL(),
 		}
 
 		assert.Equal(t, class, query.Class())
-
 		data := query.Data()
 		var selector ContainerSelector
 		err := json.Unmarshal([]byte(data), &selector)
@@ -285,146 +283,51 @@ func TestNewQuery(t *testing.T) {
 }
 
 func TestContainerSelector_LogQL(t *testing.T) {
-	tests := []struct {
-		name             string
-		selector         ContainerSelector
-		expected         string
-		expectedContains []string
-		useContainsCheck bool
-	}{
-		{
-			name:     "Empty selector",
-			selector: ContainerSelector{},
-			expected: "}|json",
+	full := ContainerSelector{
+		Selector: k8s.Selector{
+			Namespace: "ns", Name: "p",
+			Labels: map[string]string{"app": "foo"},
 		},
-		{
-			name: "Namespace only",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Namespace: "default",
-				},
-			},
-			expected: `{kubernetes_namespace_name="default"}|json`,
-		},
-		{
-			name: "Single container",
-			selector: ContainerSelector{
-				Containers: []string{"app"},
-			},
-			expected: `{kubernetes_container_name=~"app"}|json`,
-		},
-		{
-			name: "Multiple containers",
-			selector: ContainerSelector{
-				Containers: []string{"app", "sidecar", "init"},
-			},
-			expected: `{kubernetes_container_name=~"app|sidecar|init"}|json`,
-		},
-		{
-			name: "Namespace and pod name",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Namespace: "production",
-					Name:      "web-server",
-				},
-			},
-			expected: `{kubernetes_namespace_name="production",kubernetes_pod_name="web-server"}|json`,
-		},
-		{
-			name: "Namespace and containers",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Namespace: "staging",
-				},
-				Containers: []string{"web", "db"},
-			},
-			expected: `{kubernetes_namespace_name="staging",kubernetes_container_name=~"web|db"}|json`,
-		},
-		{
-			name: "Single label",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Labels: map[string]string{
-						"app": "nginx",
-					},
-				},
-			},
-			expected: `}|json|kubernetes_labels_app="nginx"`,
-		},
-		{
-			name: "Multiple labels",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Labels: map[string]string{
-						"app":     "nginx",
-						"version": "1.20",
-						"env":     "prod",
-					},
-				},
-			},
-			useContainsCheck: true,
-			expectedContains: []string{
-				"}|json",
-				`kubernetes_labels_app="nginx"`,
-				`kubernetes_labels_env="prod"`,
-				`kubernetes_labels_version="1.20"`,
-			},
-		},
-		{
-			name: "Labels with special characters",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Labels: map[string]string{
-						"app.kubernetes.io/name":    "nginx",
-						"app.kubernetes.io/version": "1.20.1",
-						"deployment-type":           "canary",
-					},
-				},
-			},
-			useContainsCheck: true,
-			expectedContains: []string{
-				"}|json",
-				`kubernetes_labels_app_kubernetes_io_name="nginx"`,
-				`kubernetes_labels_app_kubernetes_io_version="1.20.1"`,
-				`kubernetes_labels_deployment_type="canary"`,
-			},
-		},
-		{
-			name: "All fields populated",
-			selector: ContainerSelector{
-				Selector: k8s.Selector{
-					Namespace: "production",
-					Name:      "web-app-12345",
-					Labels: map[string]string{
-						"app":        "web",
-						"component":  "frontend",
-						"tier":       "web",
-						"release.id": "v1.2.3",
-					},
-				},
-				Containers: []string{"web", "logging-agent"},
-			},
-			useContainsCheck: true,
-			expectedContains: []string{
-				`{kubernetes_namespace_name="production",kubernetes_pod_name="web-app-12345",kubernetes_container_name=~"web|logging-agent"}|json`,
-				`kubernetes_labels_app="web"`,
-				`kubernetes_labels_component="frontend"`,
-				`kubernetes_labels_release_id="v1.2.3"`,
-				`kubernetes_labels_tier="web"`,
-			},
-		},
+		Containers: []string{"a", "b"},
 	}
+	unsafe := ContainerSelector{Selector: k8s.Selector{Namespace: "ns", Labels: map[string]string{"app.kubernetes.io/name": "x"}}}
+	two := ContainerSelector{Selector: k8s.Selector{Namespace: "ns", Labels: map[string]string{"b": "2", "a": "1"}}}
+	labelsOnly := ContainerSelector{Selector: k8s.Selector{Labels: map[string]string{"app": "foo"}}}
+	for _, x := range []struct {
+		name     string
+		sel      ContainerSelector
+		dialect  Dialect
+		expected string
+	}{
+		// ViaQ: stream labels, JSON body, pod labels in the body.
+		{"viaq full", full, ViaQ,
+			`{kubernetes_namespace_name="ns",kubernetes_pod_name="p",kubernetes_container_name=~"a|b"}|json|kubernetes_labels_app="foo"`},
+		{"viaq unsafe label keys", unsafe, ViaQ, `{kubernetes_namespace_name="ns"}|json|kubernetes_labels_app_kubernetes_io_name="x"`},
+		{"viaq labels sorted", two, ViaQ, `{kubernetes_namespace_name="ns"}|json|kubernetes_labels_a="1"|kubernetes_labels_b="2"`},
+		{"viaq labels only", labelsOnly, ViaQ, `{kubernetes_namespace_name=~".+"}|json|kubernetes_labels_app="foo"`},
+		{"viaq empty", ContainerSelector{}, ViaQ, `{kubernetes_namespace_name=~".+"}|json`},
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.selector.LogQL()
-			if tt.useContainsCheck {
-				for _, expected := range tt.expectedContains {
-					assert.Contains(t, result, expected)
-				}
-			} else {
-				assert.Equal(t, tt.expected, result)
-			}
+		// OTEL: stream labels, no parser, pod labels are structured metadata.
+		{"otel full", full, OTEL,
+			`{k8s_namespace_name="ns",k8s_pod_name="p",k8s_container_name=~"a|b"}|k8s_pod_labels_app="foo"`},
+		{"otel unsafe label keys", unsafe, OTEL, `{k8s_namespace_name="ns"}|k8s_pod_labels_app_kubernetes_io_name="x"`},
+		{"otel labels sorted", two, OTEL, `{k8s_namespace_name="ns"}|k8s_pod_labels_a="1"|k8s_pod_labels_b="2"`},
+		{"otel labels only", labelsOnly, OTEL, `{k8s_namespace_name=~".+"}|k8s_pod_labels_app="foo"`},
+		{"otel empty", ContainerSelector{}, OTEL, `{k8s_namespace_name=~".+"}`},
+		{"otel containers only", ContainerSelector{Containers: []string{"web", "db"}}, OTEL, `{k8s_container_name=~"web|db"}`},
+
+		// Both: OTEL stream labels, JSON body parsed, pod labels in either form.
+		{"both full", full, Both,
+			`{k8s_namespace_name="ns",k8s_pod_name="p",k8s_container_name=~"a|b"}|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"`},
+		{"both unsafe label keys", unsafe, Both,
+			`{k8s_namespace_name="ns"}|json|k8s_pod_labels_app_kubernetes_io_name="x" or kubernetes_labels_app_kubernetes_io_name="x"`},
+		{"both labels sorted, one stage each", two, Both,
+			`{k8s_namespace_name="ns"}|json|k8s_pod_labels_a="1" or kubernetes_labels_a="1"|k8s_pod_labels_b="2" or kubernetes_labels_b="2"`},
+		{"both labels only", labelsOnly, Both, `{k8s_namespace_name=~".+"}|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"`},
+		{"both empty", ContainerSelector{}, Both, `{k8s_namespace_name=~".+"}|json`},
+	} {
+		t.Run(x.name, func(t *testing.T) {
+			assert.Equal(t, x.expected, x.sel.LogQL(x.dialect))
 		})
 	}
 }
