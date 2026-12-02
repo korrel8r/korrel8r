@@ -21,7 +21,7 @@ The korrel8r configuration file format: what is accepted, how files combine, and
 7. `stores[]` is a list of string maps. `domain` is required and names a registered domain. Any other keys are domain-specific (`what/domains.md`).
 8. Store entries with identical configuration maps for the same domain are de-duplicated.
 9. Every store value is a Go template, which is re-expanded each time the store is created or recreated. That lets values such as `{{k8sRouteHost "openshift-monitoring" "thanos-querier"}}` track the cluster.
-10. Listing stores (REST `GET /domains`, CLI `stores`) shows the **expanded** values. If the store has ever failed, the listing also shows `error` (the most recent error message) and `errorCount` (cumulative failures). These fields are not cleared when the store recovers. [PLANNED: KI-2]
+10. Listing stores (REST `GET /domains`, CLI `stores`) shows the **expanded** values. While a store is in error, the listing also shows `error` (the most recent error message) and `errorCount` (cumulative failures). The `error` field is cleared once the store is successfully (re-)created; `errorCount` is never reset. [DONE: KI-2]
 
 ### Templates
 

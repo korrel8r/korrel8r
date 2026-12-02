@@ -64,7 +64,7 @@ ServeMux → Recover → session.Middleware (authenticates; same session as REST
 
 ## Implementation Notes
 
-- **The session middleware runs twice for an MCP-over-HTTP call**: once on `/mcp`, and again on the internal REST mux. Both resolve to the same session, because the token is forwarded and TokenReview results are cached. This is redundant work (KI-5).
+- The session middleware may run twice for an MCP-over-HTTP call (once on `/mcp`, again on the internal REST mux), but `session.UpdateRequest` reuses a session already present in the request context, so the inner pass skips re-authentication and re-applying the request timeout (KI-5 fixed).
 - The REST middleware's timeout context is stripped for `GET /console/events` with `context.WithoutCancel`. `context.AfterFunc` then re-attaches client-disconnect cancellation.
 - `ShowInConsole` does a non-blocking send on an unbuffered channel. It succeeds only while the SSE loop is waiting in `select`.
 - Request bodies are decoded with the standard library `encoding/json` on purpose, because its syntax error messages are part of the API. Responses use the internal `json` package (sonic).

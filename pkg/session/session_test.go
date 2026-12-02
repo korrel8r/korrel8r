@@ -4,6 +4,8 @@ package session
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -127,4 +129,35 @@ func TestCleanup_OneExpiredOneActive(t *testing.T) {
 	// new-token should still return the same session (not expired).
 	sNewAgain := getSession(t, m, "new-token")
 	assert.Same(t, sNew, sNewAgain, "active session should be retained")
+}
+
+// countingManager counts calls to Get.
+type countingManager struct {
+	Manager
+	calls atomic.Int64
+}
+
+func (m *countingManager) Get(ctx context.Context) (*Session, error) {
+	m.calls.Add(1)
+	return m.Manager.Get(ctx)
+}
+
+// KI-5: middleware nested inside another session middleware must reuse the
+// session already in the request context, not re-authenticate.
+func TestMiddlewareReusesSessionInContext(t *testing.T) {
+	m := &countingManager{Manager: testMulti(0)}
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.NotNil(t, FromContext(r.Context()), "handler should see a session")
+		w.WriteHeader(http.StatusOK)
+	})
+	// Simulate MCP-over-HTTP: outer middleware on /mcp, inner middleware on the REST mux.
+	nested := Middleware(m)(Middleware(m)(handler))
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/domains", nil)
+	req.Header.Set("Authorization", "Bearer token-a")
+	rec := httptest.NewRecorder()
+	nested.ServeHTTP(rec, req)
+
+	assert.Equal(t, http.StatusOK, rec.Code, "body: %v", rec.Body.String())
+	assert.EqualValues(t, 1, m.calls.Load(), "session should be resolved exactly once")
 }
