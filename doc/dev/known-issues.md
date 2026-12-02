@@ -37,7 +37,7 @@ If an item moves to GitHub, replace its ID with the issue number in both places.
   - document the cap as approximate.
 - **Specs:** `what/correlation-search.md` rule 16, `how/traversal.md`.
 
-## KI-4: Unknown rule domain is handled differently for quickrules and configuration rules
+## ~~KI-4: Unknown rule domain is handled differently for quickrules and configuration rules~~ (FIXED)
 
 - **Where:** `pkg/rules/quickrules/quickrules.go` (`classes` reports `domain:*` as a missing class), versus `pkg/engine/builder.go` (`ruleBuilder.classes` returns a fatal error).
 - **Behavior:** a configuration rule that names an unregistered domain stops the engine from building. A compiled rule in the same situation is silently dropped.

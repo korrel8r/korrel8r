@@ -6,6 +6,7 @@ package quickrules
 
 import (
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"regexp"
@@ -64,6 +65,12 @@ func Rules(d *korrel8r.Domains) []korrel8r.Rule {
 		for _, spec := range specs {
 			r, err := newRule(d, spec, missing)
 			if err != nil {
+				var dnf *korrel8r.DomainNotFoundError
+				if errors.As(err, &dnf) {
+					// An unknown domain is an authoring error in the compiled rule set: the set of
+					// domains is fixed at build time, so this can never recover at runtime.
+					panic(fmt.Errorf("compiled rule %v: %w", spec.Name, err))
+				}
 				logger.V(1).Info("skipped compiled rule", "rule", spec.Name, "error", err)
 				continue
 			}
@@ -163,8 +170,14 @@ func parseRule(buf []string) (*ruleSpec, error) {
 // generated stream function registered for it in applyFuncs.
 // It adds any unknown classes to missing and returns a nil rule if no usable start or goal classes remain.
 func newRule(d *korrel8r.Domains, spec *ruleSpec, missing *rules.MissingClasses) (korrel8r.Rule, error) {
-	start, missingStart := classes(d, &spec.Start)
-	goal, missingGoal := classes(d, &spec.Goal)
+	start, missingStart, err := classes(d, &spec.Start)
+	if err != nil {
+		return nil, err
+	}
+	goal, missingGoal, err := classes(d, &spec.Goal)
+	if err != nil {
+		return nil, err
+	}
 	missing.Add(spec.Name, append(missingStart, missingGoal...)...)
 	if len(start) == 0 || len(goal) == 0 {
 		missing.DropRule(spec.Name)
@@ -179,15 +192,15 @@ func newRule(d *korrel8r.Domains, spec *ruleSpec, missing *rules.MissingClasses)
 
 // classes resolves the classes of a classSpec to korrel8r.Class.
 // If no classes are listed, all classes in the domain are used.
-// Unknown classes are skipped and returned in the second result, so callers can report them;
-// an unknown domain reports all classes as missing, or "domain:*" for a wildcard.
-func classes(d *korrel8r.Domains, spec *classSpec) (found []korrel8r.Class, missing []string) {
+// Unknown classes are skipped and returned in the second result, so callers can report them.
+// An unknown domain is returned as an error: unlike a missing class it can never appear later.
+func classes(d *korrel8r.Domains, spec *classSpec) (found []korrel8r.Class, missing []string, err error) {
+	dom, err := d.Domain(spec.Domain)
+	if err != nil {
+		return nil, nil, err
+	}
 	if len(spec.Classes) == 0 {
-		dom, err := d.Domain(spec.Domain)
-		if err != nil {
-			return nil, []string{spec.Domain + ":*"}
-		}
-		return dom.Classes(), nil
+		return dom.Classes(), nil, nil
 	}
 	result := unique.Set[korrel8r.Class]{}
 	for _, c := range spec.Classes {
@@ -198,5 +211,5 @@ func classes(d *korrel8r.Domains, spec *classSpec) (found []korrel8r.Class, miss
 		}
 		result.Add(k)
 	}
-	return result.List(), missing
+	return result.List(), missing, nil
 }

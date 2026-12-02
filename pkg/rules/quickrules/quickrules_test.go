@@ -103,17 +103,38 @@ func TestRulesUnknownClasses(t *testing.T) {
 	assert.Equal(t, map[string][]string{"k8s:NoSuchResource": {"MetricToPod"}, "k8s:AlsoNoSuch": {"MetricToPod"}}, missing.Classes)
 	assert.Equal(t, []string{"MetricToPod"}, missing.Dropped)
 
-	// Unknown domain: rule is dropped.
+	// Unknown domain: fatal error, the rule set is inconsistent with the compiled-in domains.
 	*missing = rules.MissingClasses{}
 	r, err = newRule(d, &ruleSpec{
 		Name:  "MetricToPod",
 		Start: classSpec{Domain: "nosuchdomain", Classes: []string{"x"}},
 		Goal:  classSpec{Domain: "k8s", Classes: []string{"Pod"}},
 	}, missing)
-	require.NoError(t, err)
 	assert.Nil(t, r)
-	assert.Equal(t, []string{"MetricToPod"}, missing.Classes["nosuchdomain:x"])
-	assert.Equal(t, []string{"MetricToPod"}, missing.Dropped)
+	require.Error(t, err)
+	var dnf *korrel8r.DomainNotFoundError
+	require.ErrorAs(t, err, &dnf)
+	assert.Equal(t, "nosuchdomain", dnf.Domain)
+	assert.Empty(t, missing.Dropped)
+}
+
+// TestRulesUnknownDomainPanics verifies that Rules panics when a compiled rule
+// names a domain that is not registered: an authoring error that cannot recover at runtime.
+func TestRulesUnknownDomainPanics(t *testing.T) {
+	// All domains except k8s: every rule referencing k8s has an unknown domain.
+	var ds2 []korrel8r.Domain
+	for _, d := range testDomains().List() {
+		if d.Name() != "k8s" {
+			ds2 = append(ds2, d)
+		}
+	}
+	assert.Panics(t, func() {
+		ds := korrel8r.NewDomains()
+		for _, d := range ds2 {
+			ds.Add(d)
+		}
+		Rules(ds)
+	})
 }
 
 // TestParseRuleAnnotations verifies the registry metadata is read from the *.qtpl annotations.
