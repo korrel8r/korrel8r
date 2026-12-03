@@ -25,6 +25,12 @@ oc apply -k github.com/korrel8r/korrel8r/config/?version=main
 >[!NOTE]
 > This uses a default configuration designed for OpenShift, for other clusters you will need to modify the configuration. See [Configuration](../reference/configuration/).
 
+>[!NOTE]
+> Korrel8r's service account needs `create` on `tokenreviews` to identify clients
+> (see [Security](../security/); without it the server only starts with `--unsafe-shared-session`),
+> and `list`/`watch` on `customresourcedefinitions` to pick up new custom resources at runtime.
+> The deployment manifests above grant both; add the equivalent RBAC rules if you deploy korrel8r yourself.
+
 ## Command Line
 
 To install:

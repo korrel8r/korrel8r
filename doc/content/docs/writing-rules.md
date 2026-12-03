@@ -33,6 +33,9 @@ Start here when adding a relationship for your environment. Configuration rules 
 runtime and can be changed without rebuilding Korrel8r. See [Configuration Rules](../reference/configuration-rules/)
 for the complete schema, examples, and template functions.
 
+Rules for custom resources become active as soon as the CustomResourceDefinition is created —
+see [Introduction](../introduction/#rules).
+
 ### Compiled rules
 
 Compiled rules are a contributor-facing mechanism for rules shipped in the Korrel8r executable.

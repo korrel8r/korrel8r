@@ -55,6 +55,10 @@ Korrel8r traverses this graph: apply rules to objects, execute the resulting que
 Korrel8r ships with rules for Kubernetes and observability data.
 You can [write your own](../writing-rules/).
 
+The rule set can grow at runtime: when a new CustomResourceDefinition appears, korrel8r
+discovers the new class and rebuilds its rule graph, so rules referring to the new resource
+take effect without a restart. Classes are never removed while korrel8r is running.
+
 ## Correlation graphs
 
 Searches return a _correlation graph_ — not the data itself, but a map of what's available.
