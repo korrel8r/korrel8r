@@ -92,10 +92,10 @@ func (d *domain) watchCRDs(cw *crdWatcher, c client.WithWatch, di discovery.Disc
 		return err
 	}
 	defer w.Stop()
+	d.refresh(di) // Refresh before clearing the failure flag, so recovery implies classes are up to date.
 	if cw.failing.Swap(false) {
 		log.Info("k8s CRD watch started after failures")
 	}
-	d.refresh(di)
 	var refresh <-chan time.Time // Non-nil if a refresh is pending.
 	for {
 		select {
