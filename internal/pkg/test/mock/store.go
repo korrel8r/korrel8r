@@ -267,11 +267,7 @@ func (s *QueryDir) Get(q korrel8r.Query) ([]korrel8r.Object, error) {
 func (s *QueryDir) readFile(qs string) ([]korrel8r.Object, error) {
 	f, err := os.Open(filepath.Join(s.dir, qs))
 	if os.IsNotExist(err) {
-		f, err = os.Open(filepath.Join(s.dir, url.QueryEscape(qs)))
-	}
-	if os.IsNotExist(err) {
-		h := sha256.Sum256([]byte(qs))
-		f, err = os.Open(filepath.Join(s.dir, hex.EncodeToString(h[:])))
+		f, err = os.Open(filepath.Join(s.dir, QueryFileName(qs)))
 	}
 	switch {
 	case os.IsNotExist(err):

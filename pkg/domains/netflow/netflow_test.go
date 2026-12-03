@@ -15,6 +15,30 @@ var fixture = domain.Fixture{Query: netflow.NewQuery(`{DstK8S_Namespace="netobse
 func TestNetflowDomain(t *testing.T)      { fixture.Test(t) }
 func BenchmarkNetflowDomain(b *testing.B) { fixture.Benchmark(b) }
 
+func TestClassID(t *testing.T) {
+	c := netflow.Class{}
+	// Non-comparable values (nested maps/slices) must be ignored, not panic,
+	// and hash the same as an absent key.
+	nested := netflow.Object{
+		"SrcAddr":  "10.0.0.1",
+		"DstK8S_OwnerType": map[string]any{"unexpected": "nested"},
+		"IfDirections":     []any{0, 1},
+	}
+	flat := netflow.Object{"SrcAddr": "10.0.0.1"}
+	if got, want := c.ID(nested), c.ID(flat); got != want {
+		t.Fatalf("ID with non-comparable values: got %v, want %v (same as flat)", got, want)
+	}
+	// Different comparable values must produce different IDs.
+	other := netflow.Object{"SrcAddr": "10.0.0.2"}
+	if c.ID(flat) == c.ID(other) {
+		t.Fatal("IDs of distinct objects must differ")
+	}
+	// Equal objects must produce equal IDs.
+	if c.ID(flat) != c.ID(netflow.Object{"SrcAddr": "10.0.0.1"}) {
+		t.Fatal("IDs of equal objects must match")
+	}
+}
+
 func TestNewObject(t *testing.T) {
 	o := netflow.NewObject(&loki.Log{
 		Body:   `{"SrcAddr":"10.0.0.1","DstPort":80,"Proto":6}`,
