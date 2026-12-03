@@ -78,6 +78,21 @@ func TestK8sHealthStatus(t *testing.T) {
 			},
 			want: "Warning",
 		},
+		{
+			name: "stale observed generation returns empty",
+			obj: Object{
+				"apiVersion": "apps/v1",
+				"kind":       "Deployment",
+				"metadata":   Object{"name": "stale", "generation": int64(3)},
+				"status": Object{
+					"observedGeneration": int64(2),
+					"conditions": []any{
+						Object{"type": "Available", "status": "True"},
+					},
+				},
+			},
+			want: "",
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			got := HealthStatus(tt.obj)

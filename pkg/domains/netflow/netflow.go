@@ -6,9 +6,10 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"hash/fnv"
+	"hash/maphash"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 
 	"github.com/korrel8r/korrel8r/internal/pkg/json"
@@ -114,14 +115,26 @@ func (c Class) Unmarshal(data []byte) (korrel8r.Object, error) {
 	return impl.UnmarshalAs[Object](data)
 }
 
-// ID is a hash constructed from "interesting" attributes defined in idKeys
+// ID is a hash constructed from "interesting" attributes defined in idKeys.
+//
+// A shared seed keeps IDs stable within a process.
 func (c Class) ID(ko korrel8r.Object) any {
 	o, _ := ko.(Object)
-	hash := fnv.New64()
+	var h maphash.Hash
+	h.SetSeed(idSeed)
 	for _, k := range idKeys {
-		fmt.Fprintf(hash, "%v", o[k])
+		writeValue(&h, o[k])
 	}
-	return hash.Sum64()
+	return h.Sum64()
+}
+
+// writeValue hashes v. Values with non-comparable dynamic types (nested JSON
+// maps/slices) are ignored: idKeys identify simple attributes, so a nested
+// value is unexpected data and contributes nothing to the ID.
+func writeValue(h *maphash.Hash, v any) {
+	if t := reflect.TypeOf(v); t != nil && t.Comparable() {
+		maphash.WriteComparable[any](h, v)
+	}
 }
 
 // Object is a map holding netflow entries
@@ -222,3 +235,7 @@ var idKeys = []string{
 	"SrcK8S_OwnerName",
 	"Dscp",
 }
+
+// idSeed is the shared hash seed so identical objects always produce the
+// same ID within a process. A per-Hash random seed would break dedup.
+var idSeed = maphash.MakeSeed()
