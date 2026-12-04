@@ -15,14 +15,26 @@ import (
 	"github.com/korrel8r/korrel8r/pkg/korrel8r/impl"
 )
 
+// lokiStore is a store for plain Loki, or for LokiStack if stack is true.
+// A LokiStack tenant is the query class.
 type lokiStore struct {
 	*impl.Store
 	*loki.Client
+	stack    bool
+	dialects *dialectDetector
+}
+
+func newLokiStore(base *url.URL, h *http.Client, stack bool) *lokiStore {
+	c := loki.New(h, base)
+	return &lokiStore{Client: c, Store: impl.NewStore(Domain), stack: stack, dialects: newDialectDetector(c, dialectTTL)}
 }
 
 // NewLokiStore returns a store that uses plain Loki URLs.
-func NewLokiStore(base *url.URL, h *http.Client) korrel8r.Store {
-	return &lokiStore{Client: loki.New(h, base), Store: impl.NewStore(Domain)}
+func NewLokiStore(base *url.URL, h *http.Client) korrel8r.Store { return newLokiStore(base, h, false) }
+
+// NewLokiStackStore returns a store that uses a LokiStack observatorium-style URLs.
+func NewLokiStackStore(base *url.URL, h *http.Client) korrel8r.Store {
+	return newLokiStore(base, h, true)
 }
 
 func (s *lokiStore) Get(ctx context.Context, query korrel8r.Query, constraint *korrel8r.Constraint, r korrel8r.Appender) error {
@@ -31,23 +43,21 @@ func (s *lokiStore) Get(ctx context.Context, query korrel8r.Query, constraint *k
 	if !ok {
 		return nil
 	}
-	return s.Client.Get(ctx, parseJSON(q.logQL), constraint, func(l *loki.Log) { r.Append(newObject(l)) })
-}
-
-type lokiStackStore struct{ *lokiStore }
-
-// NewLokiStackStore returns a store that uses a LokiStack observatorium-style URLs.
-func NewLokiStackStore(base *url.URL, h *http.Client) korrel8r.Store {
-	return &lokiStackStore{&lokiStore{Client: loki.New(h, base), Store: impl.NewStore(Domain)}}
-}
-
-func (s *lokiStackStore) Get(ctx context.Context, query korrel8r.Query, constraint *korrel8r.Constraint, r korrel8r.Appender) error {
-	// Type assertion errors are not store errors, treat as "not found".
-	q, ok := query.(*Query)
-	if !ok {
-		return nil
+	tenant := ""
+	if s.stack {
+		tenant = string(q.class)
 	}
-	return s.GetStack(ctx, parseJSON(q.logQL), string(q.class), constraint, func(l *loki.Log) { r.Append(newObject(l)) })
+	// A raw LogQL query is passed through, apart from parseJSON.
+	// A container selector is translated to the label dialect detected in the store.
+	logQL := parseJSON(q.logQL)
+	if q.direct != nil {
+		logQL = q.direct.LogQL(s.dialects.Detect(ctx, tenant, constraint))
+	}
+	collect := func(l *loki.Log) { r.Append(newObject(l)) }
+	if s.stack {
+		return s.GetStack(ctx, logQL, tenant, constraint, collect)
+	}
+	return s.Client.Get(ctx, logQL, constraint, collect)
 }
 
 var jsonRE = regexp.MustCompile(`\|\s*json\b`)

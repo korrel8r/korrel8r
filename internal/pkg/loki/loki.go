@@ -93,12 +93,40 @@ func (c *Client) GetStack(ctx context.Context, logQL, tenant string, constraint 
 	return c.get(ctx, u, collect)
 }
 
+// Labels returns the label names known to Loki in the time range, for a LokiStack tenant if tenant is not empty.
+// Zero start or end times are omitted. Loki may include structured metadata keys as well as stream labels.
+func (c *Client) Labels(ctx context.Context, tenant string, start, end time.Time) ([]string, error) {
+	v := url.Values{}
+	if !start.IsZero() {
+		v.Add("start", formatTime(start))
+	}
+	if !end.IsZero() {
+		v.Add("end", formatTime(end))
+	}
+	u := &url.URL{Path: labelsPath, RawQuery: v.Encode()}
+	if tenant != "" {
+		u.Path = path.Join(lokiStackPath, tenant, u.Path)
+	}
+	var r struct {
+		Status string   `json:"status"`
+		Data   []string `json:"data"`
+	}
+	if err := impl.Get(ctx, c.BaseURL.ResolveReference(u), c.Client, &r); err != nil {
+		return nil, err
+	}
+	if r.Status != "success" {
+		return nil, fmt.Errorf("expected 'status: success' in labels response, got %q", r.Status)
+	}
+	return r.Data, nil
+}
+
 const ( // Query URL keywords
 	query = "query"
 	limit = "limit"
 
 	lokiStackPath  = "/api/logs/v1/"
 	queryRangePath = "/loki/api/v1/query_range"
+	labelsPath     = "/loki/api/v1/labels"
 )
 
 func queryURL(logQL string, c *korrel8r.Constraint) *url.URL {

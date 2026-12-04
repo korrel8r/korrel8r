@@ -76,9 +76,26 @@ log:infrastructure:{kubernetes_namespace_name="openshift-cluster-version", kuber
 
 ### Viaq and OTEL in queries
 
-When translating container selectors into LogQL, Korrel8r currently uses Viaq attributes. This works with existing deployments and with the early support for OTEL logging, which include backward\-compatible Viaq labels.
+A raw LogQL query is passed to the store unmodified, so it must use the label names the store holds.
 
-Korrel8r will be updated to use OTEL directly in future.
+A container selector is translated to LogQL by the Loki store when the query is executed. The store reads the label names known to Loki \(the Loki labels API, cached for a few minutes, per tenant for a LokiStack\) to find which stream labels it has:
+
+- Only "kubernetes\_namespace\_name": Viaq.
+- Only "k8s\_namespace\_name": OTEL.
+- Both: a LokiStack that is migrating to OTEL adds OTEL stream labels to logs that are still in Viaq format, and a store can contain Viaq and OTEL logs at the same time.
+- Neither, or the labels cannot be read: assumed to be Viaq.
+
+Pod labels in the selector are not stream labels. Viaq logs have them in the JSON body as "kubernetes\_labels\_\<key\>", OTEL logs have them as structured metadata "k8s\_pod\_label\_\<key\>". The same selector gives:
+
+```
+Viaq: {kubernetes_namespace_name="ns"} | json | kubernetes_labels_app="foo"
+OTEL: {k8s_namespace_name="ns"} | k8s_pod_labels_app="foo"
+Both: {k8s_namespace_name="ns"} | json | k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"
+```
+
+For a store with both, OTEL stream labels find all logs, and each pod label is matched in either form.
+
+OTEL pod labels require the collector to extract them \(for example with the k8sattributes processor\) using the attribute names "k8s\_pod\_label\_\<key\>", with no "tag\_name" override. If it does not, a selector that uses labels finds nothing in an OTEL\-only store. Logs from deleted pods are found in all formats.
 
 ### Store Configuration
 

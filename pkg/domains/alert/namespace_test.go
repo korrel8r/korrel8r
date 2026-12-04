@@ -86,6 +86,15 @@ func TestExtractNamespacesFromQuery(t *testing.T) {
 			expected: unique.NewSet("openshift-monitoring"),
 		},
 		{
+			name: "otel k8s_namespace_name",
+			query: Query{
+				Parsed: []map[string]string{
+					{"k8s_namespace_name": "myreadings-dev", "k8s_pod_name": "foo"},
+				},
+			},
+			expected: unique.NewSet("myreadings-dev"),
+		},
+		{
 			name: "empty query",
 			query: Query{
 				Parsed: []map[string]string{},
