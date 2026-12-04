@@ -188,20 +188,20 @@ var dialectFormats = map[Dialect]dialectFormat{
 	ViaQ: {"kubernetes_namespace_name", "kubernetes_pod_name", "kubernetes_container_name", true,
 		`|kubernetes_labels_%[1]v=%[2]q`},
 	OTEL: {"k8s_namespace_name", "k8s_pod_name", "k8s_container_name", false,
-		`|k8s_pod_label_%[1]v=%[2]q`},
+		`|k8s_pod_labels_%[1]v=%[2]q`},
 	// Both: OTEL stream labels find all logs, pod labels are matched in either form.
 	Both: {"k8s_namespace_name", "k8s_pod_name", "k8s_container_name", true,
-		`|k8s_pod_label_%[1]v=%[2]q or kubernetes_labels_%[1]v=%[2]q`},
+		`|k8s_pod_labels_%[1]v=%[2]q or kubernetes_labels_%[1]v=%[2]q`},
 }
 
 // LogQL returns a LogQL query for the selector, in the format of a Loki store Dialect.
 //
 // Pod labels are not stream labels. ViaQ logs have them in the JSON body as "kubernetes_labels_<key>",
-// OTEL logs have them as structured metadata "k8s_pod_label_<key>", which must be matched before any parser.
+// OTEL logs have them as structured metadata "k8s_pod_labels_<key>", which must be matched before any parser.
 //
 //	ViaQ: {kubernetes_namespace_name="ns"}|json|kubernetes_labels_app="foo"
-//	OTEL: {k8s_namespace_name="ns"}|k8s_pod_label_app="foo"
-//	Both: {k8s_namespace_name="ns"}|json|k8s_pod_label_app="foo" or kubernetes_labels_app="foo"
+//	OTEL: {k8s_namespace_name="ns"}|k8s_pod_labels_app="foo"
+//	Both: {k8s_namespace_name="ns"}|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"
 //
 // Note: parentheses around the "or" filter are valid in Loki itself, but the LokiStack
 // (Observatorium) gateway LogQL parser rejects them, so use the unparenthesized form.

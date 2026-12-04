@@ -74,7 +74,7 @@ const podSelector = `log:application:{"namespace":"ns","name":"p"}`
 const labelSelector = `log:application:{"namespace":"ns","labels":{"app":"foo"}}`
 
 func TestLokiStore_SelectorTranslatedToDetectedDialect(t *testing.T) {
-	const or = `|json|k8s_pod_label_app="foo" or kubernetes_labels_app="foo"`
+	const or = `|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"`
 	for _, x := range []struct {
 		name   string
 		labels []string
@@ -90,7 +90,7 @@ func TestLokiStore_SelectorTranslatedToDetectedDialect(t *testing.T) {
 		{"viaq pod labels", []string{"kubernetes_namespace_name"}, labelSelector,
 			`{kubernetes_namespace_name="ns"}|json|kubernetes_labels_app="foo"`},
 		{"otel pod labels", []string{"k8s_namespace_name"}, labelSelector,
-			`{k8s_namespace_name="ns"}|k8s_pod_label_app="foo"`},
+			`{k8s_namespace_name="ns"}|k8s_pod_labels_app="foo"`},
 		{"both pod labels", []string{"kubernetes_namespace_name", "k8s_namespace_name"}, labelSelector,
 			`{k8s_namespace_name="ns"}` + or},
 	} {

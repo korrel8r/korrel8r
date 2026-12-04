@@ -89,8 +89,8 @@ Pod labels in the selector are not stream labels. Viaq logs have them in the JSO
 
 ```
 Viaq: {kubernetes_namespace_name="ns"} | json | kubernetes_labels_app="foo"
-OTEL: {k8s_namespace_name="ns"} | k8s_pod_label_app="foo"
-Both: {k8s_namespace_name="ns"} | json | k8s_pod_label_app="foo" or kubernetes_labels_app="foo"
+OTEL: {k8s_namespace_name="ns"} | k8s_pod_labels_app="foo"
+Both: {k8s_namespace_name="ns"} | json | k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"
 ```
 
 For a store with both, OTEL stream labels find all logs, and each pod label is matched in either form.

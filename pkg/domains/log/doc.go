@@ -85,17 +85,17 @@
 //   - Neither, or the labels cannot be read: assumed to be Viaq.
 //
 // Pod labels in the selector are not stream labels. Viaq logs have them in the JSON body as
-// "kubernetes_labels_<key>", OTEL logs have them as structured metadata "k8s_pod_label_<key>".
+// "kubernetes_labels_<key>", OTEL logs have them as structured metadata "k8s_pod_labels_<key>".
 // The same selector gives:
 //
 //	Viaq: {kubernetes_namespace_name="ns"} | json | kubernetes_labels_app="foo"
-//	OTEL: {k8s_namespace_name="ns"} | k8s_pod_label_app="foo"
-//	Both: {k8s_namespace_name="ns"} | json | k8s_pod_label_app="foo" or kubernetes_labels_app="foo"
+//	OTEL: {k8s_namespace_name="ns"} | k8s_pod_labels_app="foo"
+//	Both: {k8s_namespace_name="ns"} | json | k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"
 //
 // For a store with both, OTEL stream labels find all logs, and each pod label is matched in either form.
 //
 // OTEL pod labels require the collector to extract them (for example with the k8sattributes processor)
-// using the attribute names "k8s_pod_label_<key>", with no "tag_name" override.
+// using the attribute names "k8s_pod_labels_<key>", with no "tag_name" override.
 // If it does not, a selector that uses labels finds nothing in an OTEL-only store.
 // Logs from deleted pods are found in all formats.
 //

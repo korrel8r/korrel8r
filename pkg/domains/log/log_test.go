@@ -309,21 +309,21 @@ func TestContainerSelector_LogQL(t *testing.T) {
 
 		// OTEL: stream labels, no parser, pod labels are structured metadata.
 		{"otel full", full, OTEL,
-			`{k8s_namespace_name="ns",k8s_pod_name="p",k8s_container_name=~"a|b"}|k8s_pod_label_app="foo"`},
-		{"otel unsafe label keys", unsafe, OTEL, `{k8s_namespace_name="ns"}|k8s_pod_label_app_kubernetes_io_name="x"`},
-		{"otel labels sorted", two, OTEL, `{k8s_namespace_name="ns"}|k8s_pod_label_a="1"|k8s_pod_label_b="2"`},
-		{"otel labels only", labelsOnly, OTEL, `{k8s_namespace_name=~".+"}|k8s_pod_label_app="foo"`},
+			`{k8s_namespace_name="ns",k8s_pod_name="p",k8s_container_name=~"a|b"}|k8s_pod_labels_app="foo"`},
+		{"otel unsafe label keys", unsafe, OTEL, `{k8s_namespace_name="ns"}|k8s_pod_labels_app_kubernetes_io_name="x"`},
+		{"otel labels sorted", two, OTEL, `{k8s_namespace_name="ns"}|k8s_pod_labels_a="1"|k8s_pod_labels_b="2"`},
+		{"otel labels only", labelsOnly, OTEL, `{k8s_namespace_name=~".+"}|k8s_pod_labels_app="foo"`},
 		{"otel empty", ContainerSelector{}, OTEL, `{k8s_namespace_name=~".+"}`},
 		{"otel containers only", ContainerSelector{Containers: []string{"web", "db"}}, OTEL, `{k8s_container_name=~"web|db"}`},
 
 		// Both: OTEL stream labels, JSON body parsed, pod labels in either form.
 		{"both full", full, Both,
-			`{k8s_namespace_name="ns",k8s_pod_name="p",k8s_container_name=~"a|b"}|json|k8s_pod_label_app="foo" or kubernetes_labels_app="foo"`},
+			`{k8s_namespace_name="ns",k8s_pod_name="p",k8s_container_name=~"a|b"}|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"`},
 		{"both unsafe label keys", unsafe, Both,
-			`{k8s_namespace_name="ns"}|json|k8s_pod_label_app_kubernetes_io_name="x" or kubernetes_labels_app_kubernetes_io_name="x"`},
+			`{k8s_namespace_name="ns"}|json|k8s_pod_labels_app_kubernetes_io_name="x" or kubernetes_labels_app_kubernetes_io_name="x"`},
 		{"both labels sorted, one stage each", two, Both,
-			`{k8s_namespace_name="ns"}|json|k8s_pod_label_a="1" or kubernetes_labels_a="1"|k8s_pod_label_b="2" or kubernetes_labels_b="2"`},
-		{"both labels only", labelsOnly, Both, `{k8s_namespace_name=~".+"}|json|k8s_pod_label_app="foo" or kubernetes_labels_app="foo"`},
+			`{k8s_namespace_name="ns"}|json|k8s_pod_labels_a="1" or kubernetes_labels_a="1"|k8s_pod_labels_b="2" or kubernetes_labels_b="2"`},
+		{"both labels only", labelsOnly, Both, `{k8s_namespace_name=~".+"}|json|k8s_pod_labels_app="foo" or kubernetes_labels_app="foo"`},
 		{"both empty", ContainerSelector{}, Both, `{k8s_namespace_name=~".+"}|json`},
 	} {
 		t.Run(x.name, func(t *testing.T) {
