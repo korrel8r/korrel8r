@@ -42,3 +42,8 @@ menu:
     - name: Demos
       url: https://github.com/korrel8r/demos
       weight: 103
+    - identifier: search
+      weight: 104
+      params:
+        type: search
+        icon: search
