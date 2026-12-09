@@ -78,6 +78,9 @@ type Server struct {
 	log logr.Logger
 }
 
+// sessionTimeout is how long an idle streamable-HTTP session may linger before it is closed.
+const sessionTimeout = 5 * time.Minute
+
 // NewServer creates a new MCP server that proxies to a korrel8r REST API via the given client.
 func NewServer(client *Client, version string, log logr.Logger) *Server {
 	s := &Server{
@@ -85,6 +88,11 @@ func NewServer(client *Client, version string, log logr.Logger) *Server {
 			&mcp.Implementation{Name: "korrel8r", Title: "Korrel8r MCP Server", Version: version},
 			&mcp.ServerOptions{
 				Instructions: Instructions,
+				// Suppress Mcp-Session-Id: all tools are stateless, so every request is
+				// served by an ephemeral session that is closed when the request ends.
+				// This supports sessionless clients (protocol >= 2026-07-28) and
+				// avoids accumulating a server session per request.
+				GetSessionID: func() string { return "" },
 			}),
 		log: log,
 	}
@@ -308,7 +316,10 @@ func (s *Server) ServeStdio(ctx context.Context) error {
 
 // HTTPHandler returns a handler for the HTTP Streamable MCP protocol.
 func (s *Server) HTTPHandler() http.Handler {
-	return mcp.NewStreamableHTTPHandler(s.handler, &mcp.StreamableHTTPOptions{})
+	return mcp.NewStreamableHTTPHandler(s.handler, &mcp.StreamableHTTPOptions{
+		// Close idle sessions so leaked sessions cannot accumulate.
+		SessionTimeout: sessionTimeout,
+	})
 }
 
 // handler returns the shared server for all requests.

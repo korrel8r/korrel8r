@@ -38,6 +38,7 @@ Korrel8r's Model Context Protocol interface for AI agents. It is served over str
 
 10. Streamable HTTP at `/mcp` uses the same session/auth middleware as REST. The caller's bearer token is forwarded on the internal REST calls, so MCP and REST requests from the same user share a session. That shared session is what makes the console bridge work (`what/sessions-and-security.md`).
 11. Stdio (`korrel8r mcp`) uses a single shared session with no HTTP authentication. Store access uses the invoking user's kubeconfig credentials.
+11a. The streamable HTTP transport does not use MCP protocol sessions: no `Mcp-Session-Id` is issued, and every request is served by an ephemeral server session closed when the request ends. Sessionless clients (protocol revision >= 2026-07-28, SEP-2575) and legacy clients both work, since all tools are stateless per-request. Idle streamable sessions, if any are ever registered, are closed after 5 minutes.
 
 ## Configuration Surface
 
