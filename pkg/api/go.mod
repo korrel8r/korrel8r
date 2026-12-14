@@ -3,7 +3,7 @@ module github.com/korrel8r/korrel8r/pkg/api
 go 1.26.10
 
 require (
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/stretchr/testify v1.12.1
 )
 
