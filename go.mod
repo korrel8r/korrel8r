@@ -7,7 +7,7 @@ module github.com/korrel8r/korrel8r
 // without raising the minimum required by downstream users.
 go 1.26.10
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/Masterminds/sprig/v3 v3.3.0
