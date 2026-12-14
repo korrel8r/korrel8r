@@ -1,6 +1,6 @@
 module github.com/korrel8r/korrel8r/pkg/mcp
 
-go 1.26.10
+go 1.27.0
 
 require (
 	github.com/go-logr/logr v1.4.4
@@ -14,6 +14,7 @@ require (
 	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/getkin/kin-openapi v0.154.0 // indirect
 	github.com/go-openapi/jsonpointer v1.0.4 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect
@@ -25,5 +26,5 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/tools v0.53.1-0.20261126161324-9b1bd87ef490 // indirect
 )
