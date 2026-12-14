@@ -9,7 +9,7 @@ go 1.26.10
 
 // The preferred build toolchain, used by CI (setup-go go-version-file) and
 // auto-downloaded by GOTOOLCHAIN=auto when building with an older toolchain.
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/Masterminds/sprig/v3 v3.3.0
