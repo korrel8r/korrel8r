@@ -141,7 +141,7 @@ func (a *API) GraphNeighbors(w http.ResponseWriter, r *http.Request, params Grap
 		return
 	}
 	g, err := traverse.Neighbors(r.Context(), e, start, input.Depth)
-	if !checkTraversal(w, err) {
+	if !checkTraversal(w, g, err) {
 		return
 	}
 	writeJSON(w, http.StatusOK, NewGraph(g, params.Options))
@@ -204,19 +204,21 @@ func (a *API) goals(w http.ResponseWriter, r *http.Request) (*graph.Graph, []kor
 		return nil, nil, false
 	}
 	g, err := traverse.Goals(r.Context(), e, start, goals)
-	return g, goals, checkTraversal(w, err)
+	return g, goals, checkTraversal(w, g, err)
 }
 
-func checkTraversal(w http.ResponseWriter, err error) bool {
-	if err == nil {
-		return true
-	}
-	if limitErr, ok := errors.AsType[*traverse.LimitError](err); ok {
+func checkTraversal(w http.ResponseWriter, g *graph.Graph, err error) bool {
+	if g != nil && g.Truncation != nil {
 		// Truncation is a successful partial result. Headers also expose the
 		// condition for endpoints whose response body is not a graph.
 		w.Header().Set("X-Korrel8r-Truncated", "true")
-		w.Header().Set("X-Korrel8r-Truncated-By", limitErr.Name)
-		w.Header().Set("X-Korrel8r-Truncated-Limit", fmt.Sprint(limitErr.Limit))
+		w.Header().Set("X-Korrel8r-Truncated-By", g.Truncation.Condition)
+		w.Header().Set("X-Korrel8r-Truncated-Limit", fmt.Sprint(g.Truncation.Limit))
+	}
+	if err == nil {
+		return true
+	}
+	if _, ok := errors.AsType[*traverse.LimitError](err); ok {
 		return true
 	}
 	return check(w, http.StatusNotFound, err)

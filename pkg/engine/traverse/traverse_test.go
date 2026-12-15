@@ -236,6 +236,94 @@ func TestTraverserGoals(t *testing.T) {
 	}
 }
 
+func TestTraverserMultipleGoals(t *testing.T) {
+	b := mock.NewBuilder("d")
+	r := b.Rule
+	// Two independent paths to two distinct goals.
+	e, err := engine.Build().Rules(
+		r("ab", "d:a", "d:b", b.Query("d:b", "ab", 1)),
+		r("bc", "d:b", "d:c", b.Query("d:c", "bc", 2)),
+		r("ax", "d:a", "d:x", b.Query("d:x", "ax", 3)),
+		r("xy", "d:x", "d:y", b.Query("d:y", "xy", 4)),
+		r("bz", "d:b", "d:z", b.Query("d:z", "bz", 7)),
+	).Stores(b.Store("d", nil)).Engine()
+	require.NoError(t, err)
+
+	// Fan-out from a shared intermediate class to both goals.
+	for _, x := range []struct {
+		name  string
+		goals []korrel8r.Class
+		lines []string
+		nodes []string
+	}{
+		{
+			name:  "independent paths",
+			goals: []korrel8r.Class{b.Class("d:c"), b.Class("d:y")},
+			lines: []string{
+				"ab(d:a->d:b)", "bc(d:b->d:c)",
+				"ax(d:a->d:x)", "xy(d:x->d:y)",
+			},
+			nodes: []string{"d:a[0]", "d:b[1]", "d:c[2]", "d:x[3]", "d:y[4]"},
+		},
+		{
+			name:  "shared intermediate",
+			goals: []korrel8r.Class{b.Class("d:c"), b.Class("d:z")},
+			lines: []string{
+				"ab(d:a->d:b)", "bc(d:b->d:c)", "bz(d:b->d:z)",
+			},
+			nodes: []string{"d:a[0]", "d:b[1]", "d:c[2]", "d:z[7]"},
+		},
+		{
+			name:  "goal on path to another goal",
+			goals: []korrel8r.Class{b.Class("d:b"), b.Class("d:c")},
+			lines: []string{
+				"ab(d:a->d:b)", "bc(d:b->d:c)",
+			},
+			nodes: []string{"d:a[0]", "d:b[1]", "d:c[2]"},
+		},
+	} {
+		t.Run(x.name, func(t *testing.T) {
+			g, err := Goals(context.Background(), e, Start{Class: b.Class("d:a"), Objects: []korrel8r.Object{0}}, x.goals)
+			require.NoError(t, err)
+			// Every goal class must be reached with results, not just the first.
+			for _, goal := range x.goals {
+				node := g.NodeFor(goal)
+				if assert.NotNil(t, node, "missing goal node %v", goal) {
+					assert.NotEmpty(t, node.Result.List(), "no results for goal %v", goal)
+				}
+			}
+			assert.ElementsMatch(t, x.lines, g.LineStrings())
+			assert.ElementsMatch(t, x.nodes, g.NodeStrings(true))
+		})
+	}
+}
+
+func TestGoalsMultipleGoalsResults(t *testing.T) {
+	b := mock.NewBuilder("d")
+	r := b.Rule
+	// Two independent paths, one to each goal class.
+	e, err := engine.Build().Rules(
+		r("ab", "d:a", "d:b", b.Query("d:b", "ab", 1)),
+		r("bc", "d:b", "d:c", b.Query("d:c", "bc", 2)),
+		r("ax", "d:a", "d:x", b.Query("d:x", "ax", 3)),
+		r("xy", "d:x", "d:y", b.Query("d:y", "xy", 4)),
+	).Stores(b.Store("d", nil)).Engine()
+	require.NoError(t, err)
+
+	start := Start{Class: b.Class("d:a"), Objects: []korrel8r.Object{0}}
+	goalC, goalY := b.Class("d:c"), b.Class("d:y")
+	g, err := Goals(context.Background(), e, start, []korrel8r.Class{goalC, goalY})
+	require.NoError(t, err)
+
+	// Each goal must appear in the result graph with its own results.
+	if node := g.NodeFor(goalC); assert.NotNil(t, node, "missing results for goal %v", goalC) {
+		assert.Equal(t, []korrel8r.Object{2}, node.Result.List())
+	}
+	if node := g.NodeFor(goalY); assert.NotNil(t, node, "missing results for goal %v", goalY) {
+		assert.Equal(t, []korrel8r.Object{4}, node.Result.List())
+	}
+}
+
 func TestTraverserTwoPaths(t *testing.T) {
 	b := mock.NewBuilder("d")
 	r := b.Rule
@@ -800,4 +888,107 @@ func TestQueryLimitStrict(t *testing.T) {
 			assert.EqualValues(t, limit, calls.Load(), "exactly queryLimit queries must run for the class")
 		})
 	}
+}
+
+// TestQueryLimitDefaultUnlimited verifies the default constraint has no per-class
+// query cap: every generated query runs even when there are more than the old
+// default of 10 for a single class.
+// countingEngine builds a single-rule a->b engine whose store counts queries
+// for class d:b and returns one object per query.
+func countingEngine(t *testing.T, b *mock.Builder) (*engine.Engine, func() int64) {
+	t.Helper()
+	var calls atomic.Int64
+	store := b.Store("d", nil).(*mock.Store)
+	store.AddLookup(func(q korrel8r.Query) ([]korrel8r.Object, error) {
+		if q.Class() == b.Class("d:b") {
+			calls.Add(1)
+			return []korrel8r.Object{q.Data()}, nil
+		}
+		return nil, nil
+	})
+	rule := b.Rule("ab", "d:a", "d:b", mock.ApplyFunc(func(o korrel8r.Object) ([]korrel8r.Query, error) {
+		return []korrel8r.Query{b.Query("d:b", fmt.Sprint("q", o), o)}, nil
+	}))
+	e, err := engine.Build().Rules(rule).Stores(store).Engine()
+	require.NoError(t, err)
+	return e, calls.Load
+}
+
+func intRange(n int) (objects []korrel8r.Object) {
+	for i := range n {
+		objects = append(objects, i)
+	}
+	return objects
+}
+
+// TestQueryLimitDefaultUnlimited: the default constraint has no per-class query
+// cap, so every generated query runs.
+func TestQueryLimitDefaultUnlimited(t *testing.T) {
+	b := mock.NewBuilder("d")
+	e, calls := countingEngine(t, b)
+	g, err := Neighbors(context.Background(), e, Start{
+		Class: b.Class("d:a"), Objects: intRange(50),
+		Constraint: &korrel8r.Constraint{}, // Defaults only, no explicit queryLimit.
+	}, 1)
+	require.NoError(t, err)
+	assert.EqualValues(t, 50, calls(), "with no queryLimit, all queries must run")
+	assert.Nil(t, g.Truncation, "no truncation when nothing is capped")
+}
+
+// TestQueryLimitTruncation: a set queryLimit skips queries, results found before
+// the cap survive, and the graph is marked truncated instead of silently losing them.
+func TestQueryLimitTruncation(t *testing.T) {
+	b := mock.NewBuilder("d")
+	limit := 3
+	e, _ := countingEngine(t, b)
+	g, err := Neighbors(context.Background(), e, Start{
+		Class: b.Class("d:a"), Objects: intRange(10),
+		Constraint: &korrel8r.Constraint{QueryLimit: &limit},
+	}, 1)
+	require.NoError(t, err)
+	assert.Equal(t, graph.Truncation{Condition: "queryLimit", Limit: limit}, *g.Truncation)
+	if node := g.NodeFor(b.Class("d:b")); assert.NotNil(t, node) {
+		assert.NotEmpty(t, node.Result.List())
+	}
+}
+
+// slowEngine builds a single-rule a->b engine whose store is slower than the
+// deadlines used in the timeout tests.
+func slowEngine(t *testing.T, b *mock.Builder) *engine.Engine {
+	t.Helper()
+	store := b.Store("d", nil).(*mock.Store)
+	store.Delay = 200 * time.Millisecond
+	e, err := engine.Build().Rules(b.Rule("ab", "d:a", "d:b", b.Query("d:b", "ab", 1))).Stores(store).Engine()
+	require.NoError(t, err)
+	return e
+}
+
+func search(ctx context.Context, e *engine.Engine, start korrel8r.Class) (*graph.Graph, error) {
+	return Neighbors(ctx, e, Start{Class: start, Objects: []korrel8r.Object{0}}, 2)
+}
+
+// TestTimeoutPartialResult: a search cut short by the deadline returns a
+// successful partial graph with truncation condition "timeout", not an error.
+func TestTimeoutPartialResult(t *testing.T) {
+	b := mock.NewBuilder("d")
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	g, err := search(ctx, slowEngine(t, b), b.Class("d:a"))
+	require.NoError(t, err, "a timed-out search must not be an error")
+	assert.NotNil(t, g.NodeFor(b.Class("d:a")), "start node must be in the partial graph")
+	assert.Equal(t, &graph.Truncation{Condition: "timeout"}, g.Truncation)
+}
+
+// TestClientCancelStillError: client cancellation (not a deadline) is still an
+// error, never a partial result.
+func TestClientCancelStillError(t *testing.T) {
+	b := mock.NewBuilder("d")
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		time.Sleep(10 * time.Millisecond)
+		cancel()
+	}()
+	g, err := search(ctx, slowEngine(t, b), b.Class("d:a"))
+	assert.Error(t, err, "client cancellation must remain an error")
+	assert.Nil(t, g.Truncation, "cancellation must not be reported as truncation")
 }

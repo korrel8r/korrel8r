@@ -27,7 +27,7 @@ Korrel8r correlates Kubernetes resources and observability signals. It starts fr
 
 ### Resource protection
 
-13. Searches are bounded by per-query, per-class and per-traversal limits, by request timeouts, and by a process-wide memory-pressure guard. When a traversal limit or memory pressure stops a search early, the result is a successful **partial** graph annotated with truncation metadata, not an error. See `what/correlation-search.md`.
+13. Searches are bounded by per-query, per-class and per-traversal limits, by request timeouts, and by a process-wide memory-pressure guard. Per-class and per-traversal limits are unlimited by default. When a limit, the request timeout, or memory pressure stops a search early, the result is a successful **partial** graph annotated with truncation metadata, not an error. See `what/correlation-search.md`.
 
 ### Self-monitoring
 
