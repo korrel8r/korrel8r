@@ -299,6 +299,10 @@ type traverser struct {
 	seen         map[korrel8r.Query]struct{}
 	lineMu       sync.Mutex
 	lines        map[int]*graph.Line // Only lines with completed queries; search-owned.
+
+	queryLimitOnce sync.Once
+	queryLimitMark *graph.Truncation // Set when a per-class queryLimit skipped queries.
+
 	startErrOnce sync.Once
 	startErr     error // First failed initial query; read after workers finish.
 }
@@ -467,6 +471,14 @@ func (t *traverser) run(ctx context.Context, start Start) (*graph.Graph, error) 
 			metricLimitExceeded.Add(ctx, 1, metricMemoryPressure)
 		}
 		g.Truncation = &graph.Truncation{Condition: limitErr.Name, Limit: limitErr.Limit}
+	} else if errors.Is(cause, context.DeadlineExceeded) {
+		// The request deadline stopped the search: return the partial graph,
+		// marked truncated, instead of an error.
+		g.Truncation = &graph.Truncation{Condition: "timeout", Limit: 0}
+		cause = nil
+	} else if t.queryLimitMark != nil {
+		// A stopped search reports its own truncation; otherwise report skipped queries.
+		g.Truncation = t.queryLimitMark
 	}
 	return g, cause
 }
@@ -573,6 +585,11 @@ func (t *traverser) handleQuery(ctx context.Context, ql *queryLine) {
 	}
 	n := t.getOrCreateNodeState(goalID)
 	if !n.tryStartQuery(t.constraint.GetQueryLimit(), goalClass) {
+		// Queries for this class were skipped; mark the result as truncated
+		// so the caller knows results may be missing.
+		t.queryLimitOnce.Do(func() {
+			t.queryLimitMark = &graph.Truncation{Condition: "queryLimit", Limit: t.constraint.GetQueryLimit()}
+		})
 		return
 	}
 

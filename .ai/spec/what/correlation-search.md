@@ -30,15 +30,15 @@ How korrel8r searches the rule graph from a start point and builds a result grap
 ### Limits
 
 15. `constraint.limit` caps the objects returned per query (store-side).
-16. `constraint.queryLimit` caps the queries executed per goal class. The default is 10. Queries beyond the cap are skipped silently, and no truncation is reported. The cap is strict: a query is counted as started before it runs, so at most `queryLimit` queries are started per class, even with concurrent workers. Every started query counts, including queries that fail or return nothing.
+16. `constraint.queryLimit` caps the queries executed per goal class. The default is unlimited. The cap is strict: a query is counted as started before it runs, so at most `queryLimit` queries are started per class, even with concurrent workers. Every started query counts, including queries that fail or return nothing. When the cap skips queries, the graph is marked `truncation: {condition: "queryLimit", limit: N}`; queries skipped this way are not executed, so results may be missing.
 17. `totalLimit` and `totalQueryLimit` are traversal-wide budgets. The effective value is the request value capped by the server `tuning` value: `min(server, request)` when both are positive. Otherwise it is whichever one is positive, or unlimited.
 18. `totalLimit` counts unique retained objects. Duplicates of objects already held do not use budget, even after the limit has been reached.
 19. `totalQueryLimit` counts unique accepted queries, including those that returned nothing. The graph may therefore show fewer queries than the limit.
-20. When a total budget is exhausted, the search stops scheduling new work and returns a **successful partial graph** with `truncation: {condition: "totalLimit"|"totalQueryLimit", limit: N}`.
+20. When a search stops early it returns a **successful partial graph** with `truncation: {condition: COND, limit: N}`. Conditions: `totalLimit` or `totalQueryLimit` when a traversal-wide budget is exhausted (the search stops scheduling new work), `queryLimit` when a per-class cap skipped queries (the search continues), `memoryPressure` (rule 22), and `timeout` (rule 21). The `limit` is the effective value of the exhausted budget, and zero for `timeout`.
 
 ### Timeouts and memory pressure
 
-21. Searches honor the request context deadline (`tuning.requestTimeout` or the CLI `--timeout`). When the deadline is exceeded, the search returns its context error.
+21. Searches honor the request context deadline (`tuning.requestTimeout` or the CLI `--timeout`). When the deadline is exceeded, the search stops and returns a **successful partial graph** with `truncation: {condition: "timeout", limit: 0}`, not an error. Client cancellation (without a deadline) is still an error.
 22. A process-wide memory guard samples memory every 200ms. Under pressure it cancels every registered search. A canceled search returns a successful partial graph with `truncation.condition: "memoryPressure"`. While pressure persists, new searches are still admitted but canceled immediately. Pressure clears below the reset threshold (hysteresis).
 23. Memory pressure is measured against the greater pressure of the cgroup limit and the Go runtime limit (`GOMEMLIMIT`), when each is finite. With an absolute `memoryLimit`, the guard compares the greater **usage** against that limit, and works even without a finite cgroup limit or `GOMEMLIMIT`. If no limit can be discovered, sampling fails and the guard does not trigger.
 24. The truncation `limit` reported for memory pressure is `memoryLimit` when it is set, and `memoryPressureLimit` (a percentage) otherwise.

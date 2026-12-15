@@ -75,11 +75,11 @@ OK
             "class": {},
             "constraint": {
                "end": "2017-07-21T17:32:28.1341231Z",
-               "limit": 91,
-               "queryLimit": 10,
+               "limit": 46,
+               "queryLimit": 83,
                "start": "2017-07-21T17:32:28.1341231Z",
-               "totalLimit": 40,
-               "totalQueryLimit": 29
+               "totalLimit": 46,
+               "totalQueryLimit": 85
             },
             "objects": [],
             "queries": [
@@ -88,16 +88,16 @@ OK
          }
       },
       "neighbors": {
-         "depth": 93,
+         "depth": 33,
          "start": {
             "class": {},
             "constraint": {
                "end": "2017-07-21T17:32:28.1341231Z",
-               "limit": 46,
-               "queryLimit": 10,
+               "limit": 18,
+               "queryLimit": 47,
                "start": "2017-07-21T17:32:28.1341231Z",
-               "totalLimit": 83,
-               "totalQueryLimit": 46
+               "totalLimit": 95,
+               "totalQueryLimit": 95
             },
             "objects": [],
             "queries": [
@@ -144,11 +144,11 @@ Store console state so an agent can read it via MCP tool get_console. The MCP cl
             "class": {},
             "constraint": {
                "end": "2017-07-21T17:32:28.1341231Z",
-               "limit": 91,
-               "queryLimit": 10,
+               "limit": 46,
+               "queryLimit": 83,
                "start": "2017-07-21T17:32:28.1341231Z",
-               "totalLimit": 40,
-               "totalQueryLimit": 29
+               "totalLimit": 46,
+               "totalQueryLimit": 85
             },
             "objects": [],
             "queries": [
@@ -157,16 +157,16 @@ Store console state so an agent can read it via MCP tool get_console. The MCP cl
          }
       },
       "neighbors": {
-         "depth": 93,
+         "depth": 33,
          "start": {
             "class": {},
             "constraint": {
                "end": "2017-07-21T17:32:28.1341231Z",
-               "limit": 46,
-               "queryLimit": 10,
+               "limit": 18,
+               "queryLimit": 47,
                "start": "2017-07-21T17:32:28.1341231Z",
-               "totalLimit": 83,
-               "totalQueryLimit": 46
+               "totalLimit": 95,
+               "totalQueryLimit": 95
             },
             "objects": [],
             "queries": [
@@ -225,11 +225,11 @@ Push a console display update to the SSE event stream. The update is delivered t
             "class": {},
             "constraint": {
                "end": "2017-07-21T17:32:28.1341231Z",
-               "limit": 91,
-               "queryLimit": 10,
+               "limit": 46,
+               "queryLimit": 83,
                "start": "2017-07-21T17:32:28.1341231Z",
-               "totalLimit": 40,
-               "totalQueryLimit": 29
+               "totalLimit": 46,
+               "totalQueryLimit": 85
             },
             "objects": [],
             "queries": [
@@ -238,16 +238,16 @@ Push a console display update to the SSE event stream. The update is delivered t
          }
       },
       "neighbors": {
-         "depth": 93,
+         "depth": 33,
          "start": {
             "class": {},
             "constraint": {
                "end": "2017-07-21T17:32:28.1341231Z",
-               "limit": 46,
-               "queryLimit": 10,
+               "limit": 18,
+               "queryLimit": 47,
                "start": "2017-07-21T17:32:28.1341231Z",
-               "totalLimit": 83,
-               "totalQueryLimit": 46
+               "totalLimit": 95,
+               "totalQueryLimit": 95
             },
             "objects": [],
             "queries": [
@@ -332,11 +332,11 @@ Specify a set of start objects, as queries or serialized objects, and a goal cla
       "class": {},
       "constraint": {
          "end": "2017-07-21T17:32:28.1341231Z",
-         "limit": 81,
-         "queryLimit": 10,
+         "limit": 5,
+         "queryLimit": 2,
          "start": "2017-07-21T17:32:28.1341231Z",
-         "totalLimit": 5,
-         "totalQueryLimit": 2
+         "totalLimit": 85,
+         "totalQueryLimit": 4
       },
       "objects": [
          {}
@@ -367,7 +367,7 @@ OK
          "goal": {},
          "rules": [
             {
-               "name": "YekwHUMGhW",
+               "name": "kwHUMGhWzG",
                "queries": []
             }
          ],
@@ -376,11 +376,11 @@ OK
    ],
    "nodes": [
       {
-         "class": "zGpld7aFPf",
-         "count": 14,
+         "class": "pld7aFPfYJ",
+         "count": 11,
          "queries": [
             {
-               "count": 79,
+               "count": 23,
                "query": {},
                "statuses": []
             }
@@ -391,8 +391,8 @@ OK
       }
    ],
    "truncation": {
-      "condition": "NO6q1Xh3S7",
-      "limit": 57
+      "condition": "6q1Xh3S7gY",
+      "limit": 59
    }
 }
 ```
@@ -469,16 +469,16 @@ Specify a set of start objects, as queries or serialized objects, and a depth fo
 
 ```json
 {
-   "depth": 23,
+   "depth": 49,
    "start": {
       "class": {},
       "constraint": {
          "end": "2017-07-21T17:32:28.1341231Z",
-         "limit": 11,
-         "queryLimit": 10,
+         "limit": 84,
+         "queryLimit": 52,
          "start": "2017-07-21T17:32:28.1341231Z",
-         "totalLimit": 49,
-         "totalQueryLimit": 84
+         "totalLimit": 46,
+         "totalQueryLimit": 55
       },
       "objects": [
          {}
@@ -509,7 +509,7 @@ OK
          "goal": {},
          "rules": [
             {
-               "name": "YekwHUMGhW",
+               "name": "kwHUMGhWzG",
                "queries": []
             }
          ],
@@ -518,11 +518,11 @@ OK
    ],
    "nodes": [
       {
-         "class": "zGpld7aFPf",
-         "count": 14,
+         "class": "pld7aFPfYJ",
+         "count": 11,
          "queries": [
             {
-               "count": 79,
+               "count": 23,
                "query": {},
                "statuses": []
             }
@@ -533,8 +533,8 @@ OK
       }
    ],
    "truncation": {
-      "condition": "NO6q1Xh3S7",
-      "limit": 57
+      "condition": "6q1Xh3S7gY",
+      "limit": 59
    }
 }
 ```
@@ -611,16 +611,16 @@ Specify a set of start objects, as queries or serialized objects, and a depth fo
 
 ```json
 {
-   "depth": 23,
+   "depth": 49,
    "start": {
       "class": {},
       "constraint": {
          "end": "2017-07-21T17:32:28.1341231Z",
-         "limit": 11,
-         "queryLimit": 10,
+         "limit": 84,
+         "queryLimit": 52,
          "start": "2017-07-21T17:32:28.1341231Z",
-         "totalLimit": 49,
-         "totalQueryLimit": 84
+         "totalLimit": 46,
+         "totalQueryLimit": 55
       },
       "objects": [
          {}
@@ -651,7 +651,7 @@ OK
          "goal": {},
          "rules": [
             {
-               "name": "YekwHUMGhW",
+               "name": "kwHUMGhWzG",
                "queries": []
             }
          ],
@@ -660,11 +660,11 @@ OK
    ],
    "nodes": [
       {
-         "class": "zGpld7aFPf",
-         "count": 14,
+         "class": "pld7aFPfYJ",
+         "count": 11,
          "queries": [
             {
-               "count": 79,
+               "count": 23,
                "query": {},
                "statuses": []
             }
@@ -675,8 +675,8 @@ OK
       }
    ],
    "truncation": {
-      "condition": "NO6q1Xh3S7",
-      "limit": 57
+      "condition": "6q1Xh3S7gY",
+      "limit": 59
    }
 }
 ```
@@ -757,11 +757,11 @@ Specify a set of start objects, as queries or serialized objects, and a goal cla
       "class": {},
       "constraint": {
          "end": "2017-07-21T17:32:28.1341231Z",
-         "limit": 81,
-         "queryLimit": 10,
+         "limit": 5,
+         "queryLimit": 2,
          "start": "2017-07-21T17:32:28.1341231Z",
-         "totalLimit": 5,
-         "totalQueryLimit": 2
+         "totalLimit": 85,
+         "totalQueryLimit": 4
       },
       "objects": [
          {}
@@ -788,11 +788,11 @@ OK
 ```json
 [
    {
-      "class": "75azeoT0L8",
-      "count": 95,
+      "class": "zeoT0L8r30",
+      "count": 88,
       "queries": [
          {
-            "count": 88,
+            "count": 24,
             "query": {},
             "statuses": []
          }
@@ -842,8 +842,8 @@ OK
 ```json
 [
    {
-      "description": "VmNkB33ion",
-      "name": "Qu9MxNmGyA",
+      "description": "mNkB33ionw",
+      "name": "u9MxNmGyAV",
       "stores": [
          {}
       ]
@@ -976,7 +976,7 @@ OK
 
 ```json
 {
-   "documentation": "D0iOtQNQsL"
+   "documentation": "0iOtQNQsLi"
 }
 ```
 
@@ -1001,7 +1001,7 @@ OK
 
 ```json
 {
-   "documentation": "D0iOtQNQsL"
+   "documentation": "0iOtQNQsLi"
 }
 ```
 

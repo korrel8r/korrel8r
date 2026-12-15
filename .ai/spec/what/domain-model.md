@@ -53,11 +53,11 @@ The core abstractions every domain implements, and the contracts that the engine
 
 25. A constraint has the following fields. A server-side tuning limit caps the corresponding request limit (`what/correlation-search.md`).
     - `limit`: maximum objects per query.
-    - `queryLimit`: maximum queries per class during traversal. Default 10.
+    - `queryLimit`: maximum queries per class during traversal. Zero or omitted means unlimited.
     - `totalLimit`: maximum unique objects retained per traversal.
     - `totalQueryLimit`: maximum unique queries accepted per traversal.
     - `start` / `end`: an RFC 3339 time window.
-26. Defaults: `end` = now. `start` = `end` − 1 hour. `queryLimit` = 10. A `limit`, `totalLimit` or `totalQueryLimit` that is zero or omitted means unlimited.
+26. Defaults: `end` = now. `start` = `end` − 1 hour. A `limit`, `queryLimit`, `totalLimit` or `totalQueryLimit` that is zero or omitted means unlimited.
 27. An object whose timestamp is zero or unknown is never excluded by the time window.
 
 ## Constraints

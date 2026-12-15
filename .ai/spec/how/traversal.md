@@ -32,10 +32,12 @@ Neighbors/Goals
     wg.Done sentinel; wg.Wait; work.close; workers exit
     buildGraph(); pick error cause: ctx cause > start query error > limitErr
     LimitError → g.Truncation (and return it as err)
+    deadline exceeded → g.Truncation {timeout, 0}, no error
+    else if queryLimitMark set → g.Truncation {queryLimit, N} (search continues)
 
 handleQuery(ql):
   node := getOrCreateNodeState(goal class)
-  skip if node already over queryLimit
+  skip if node already over queryLimit (record queryLimit truncation mark)
   engine.Get → local slice
   record first start-query error (lineID == -1)
   lock node: addObject each (stop on budget), Queries.Set(query, newCount)

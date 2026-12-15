@@ -531,10 +531,9 @@ components:
           type: integer
           description: >
             Limit total number of queries per class during traversal.
-            Default: 10.
-          default: 10
+            Omit or set to zero for no limit.
           x-oapi-codegen-extra-tags:
-            jsonschema: "Limit total number of queries per class during traversal. Default: 10."
+            jsonschema: "Limit total number of queries per class during traversal. Omit or set to zero for no limit."
         totalLimit:
           type: integer
           description: Limit unique result objects retained across the traversal. Zero is unlimited.
@@ -656,10 +655,10 @@ components:
       properties:
         condition:
           type: string
-          description: Traversal budget that stopped the search.
+          description: Condition that stopped the search. "timeout" for the request deadline, otherwise the exceeded traversal budget.
         limit:
           type: integer
-          description: Effective value of the exhausted traversal budget.
+          description: Effective value of the exhausted traversal budget. Zero for the timeout condition.
       description: Metadata indicating that a graph contains partial traversal results.
 
     Graph:

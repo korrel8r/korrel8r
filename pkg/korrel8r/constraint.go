@@ -13,6 +13,7 @@ type Constraint struct {
 	// Limit number of objects returned per query. Nil or zero means unlimited.
 	Limit *int `json:"limit,omitempty"`
 	// QueryLimit limits the number of queries per class during traversal.
+	// Nil or zero means unlimited.
 	QueryLimit *int `json:"queryLimit,omitempty"`
 	// TotalLimit limits unique result objects retained across the traversal.
 	TotalLimit *int `json:"totalLimit,omitempty"`
@@ -50,15 +51,10 @@ func (c *Constraint) CompareTime(when time.Time) int {
 
 // Default fills in default values. Safe to call with c == nil.
 func (c *Constraint) Default() *Constraint {
-	// Hard-wired fallback defaults
-	const defaultDuration = time.Hour
-	const defaultQueryLimit = 10
+	const defaultDuration = time.Hour // Hard-wired fallback default
 
 	if c == nil {
 		return (&Constraint{}).Default()
-	}
-	if c.QueryLimit == nil {
-		c.QueryLimit = new(defaultQueryLimit)
 	}
 	if c.End == nil {
 		c.End = new(time.Now())

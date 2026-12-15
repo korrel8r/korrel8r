@@ -33,7 +33,7 @@ The HTTP/JSON API served by `korrel8r web` under base path `/api/v1alpha1`. The 
 4. Every error response body is JSON `{"error": "message"}`.
 5. Status code mapping:
    - malformed body or parameters, or an invalid query, class or start → **400**;
-   - an unknown domain, a store failure, or a search failure (including timeout) → **404**;
+   - an unknown domain, a store failure, or a search failure → **404**. A timed-out search is not a failure: it returns **200** with a partial graph and truncation metadata;
    - no console connected → **404**;
    - a second SSE listener on the same session → **409**;
    - authentication failure → **401**;
@@ -45,7 +45,7 @@ The HTTP/JSON API served by `korrel8r web` under base path `/api/v1alpha1`. The 
 ### Middleware
 
 8. Every API route (including `/` and the spec route) goes through panic recovery, session/auth middleware, metrics, and request logging. `/metrics` is outside the session/auth middleware.
-9. `tuning.requestTimeout` applies as a deadline to the request context. `GET /console/events` detaches from that deadline but still ends when the client disconnects.
+9. `tuning.requestTimeout` applies as a deadline to the request context. `GET /console/events` detaches from that deadline but still ends when the client disconnects. A search that exceeds the deadline returns a successful partial graph with truncation metadata, not an error.
 
 ### Console SSE
 
