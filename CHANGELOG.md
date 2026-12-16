@@ -18,9 +18,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 - Discover new Kubernetes custom resource classes when CRDs change and rebuild correlation and status rules for them without restarting.
+- OTEL attribute support for log, metric and alert correlation: log container selectors are translated to LogQL at execution time in the label dialect detected from the Loki labels API (cached per tenant); OTEL wins if both dialects are present, ViaQ is the fallback, and `k8s_pod_label_*` becomes `k8s_pod_labels_*` to match the Kubernetes attribute processor.
 
 ### Fixed
 - Catch CRD changes missed while a watch was down, update preferred API versions on discovery, and retry a failed CRD watch with back-off; a new store replaces the CRD watch only if it is failing.
+- Enforce `queryLimit` strictly during traversal and avoid truncation caused by a low `queryLimit`.
+- An invalid start query now returns an error response with the back-end error message instead of an empty graph.
+- Compare absolute `tuning.memoryLimit` against cgroup or Go runtime usage even without a finite cgroup limit or `GOMEMLIMIT`.
+- An unknown rule domain is now fatal for quickrules too.
+- Remove the unused `errors` graph option.
+- MCP: support sessionless clients (suppress `Mcp-Session-Id`, serve each streamable HTTP request with an ephemeral session) and stop leaking a server session per request.
+
+### Performance
+- Speed up netflow object ID hashing, the hottest CPU path in graph traversal (BenchmarkNeighbors depth 3: 2.7ms to 0.9ms/op), fixing a hash-collision bug between concatenated attribute values.
 
 ## [0.13.8] - 2026-11-20
 
