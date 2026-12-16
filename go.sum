@@ -128,10 +128,10 @@ github.com/klauspost/compress v1.20.5 h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXl
 github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/klauspost/cpuid/v2 v2.4.2 h1:xRw7IZEsAgVCp6trS/DgWbTAqpixhmywgVgBjYGg1bQ=
 github.com/klauspost/cpuid/v2 v2.4.2/go.mod h1:19jmZ9mjzoF//ddRSUsv0zfBTJWh3QJh9FNxZTMrGxU=
-github.com/korrel8r/korrel8r/pkg/api v0.13.8 h1:M9z8HNrRbAKzW+FjwNyWIHNMmhTQXD0xpkGqEr9ZZ/w=
-github.com/korrel8r/korrel8r/pkg/api v0.13.8/go.mod h1:f2+n/HMbHPrGFcjJECS2yvGx3ntxm+jUgVnIrmmen3A=
-github.com/korrel8r/korrel8r/pkg/mcp v0.13.8 h1:2/vcaUsGNAHY107B50e1R7YgPJpn0hiVFpCk7Bmo7g0=
-github.com/korrel8r/korrel8r/pkg/mcp v0.13.8/go.mod h1:vOvkkW4FkH3mc4UtXqOfDC81DNuVfNw6fS7fsXNjT+4=
+github.com/korrel8r/korrel8r/pkg/api v0.13.9 h1:R4HLYuHXrpdcWGr8aesQwAOatPCp2DuJ55+MneJgNVc=
+github.com/korrel8r/korrel8r/pkg/api v0.13.9/go.mod h1:gJlp6BLPLIEfi/KWW8ZNB0SzHmauv3M+1BvHbDb/VuM=
+github.com/korrel8r/korrel8r/pkg/mcp v0.13.9 h1:g/7RY1TH079juTzwib6/P8NIjmXnrnWmOK8TZstxXak=
+github.com/korrel8r/korrel8r/pkg/mcp v0.13.9/go.mod h1:AOUq5JJO9wVghMgVzV9wut8uCYr1XfNGKTJ8qUrSG5Q=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=
