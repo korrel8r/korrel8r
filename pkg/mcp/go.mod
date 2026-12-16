@@ -5,13 +5,12 @@ go 1.27.0
 require (
 	github.com/go-logr/logr v1.4.4
 	github.com/google/jsonschema-go v0.4.4
-	github.com/korrel8r/korrel8r/pkg/api v0.13.8
+	github.com/korrel8r/korrel8r/pkg/api v0.13.9
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/stretchr/testify v1.12.1
 )
 
 require (
-	github.com/dlclark/regexp2 v1.12.0 // indirect
 	github.com/getkin/kin-openapi v0.154.0 // indirect
 	github.com/go-openapi/jsonpointer v1.0.4 // indirect
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
