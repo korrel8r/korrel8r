@@ -45,9 +45,9 @@ On `main` or `vX.Y`, run:
 unset REGISTRY_BASE; make post-release
 ```
 
-This bumps `VERSION?=` to `X.Y.(Z+1)` (no `-dev`),
-runs `make all`, and commits and pushes the version bump. Leave Go module
-requirements at the last released version until preparing the next release.
+This bumps `VERSION?=` to `X.Y.(Z+1)-dev`,
+runs `make all`, and commits the version bump. It pushes nothing: review
+the commit and push it yourself. 
 
 ## Patch an Older Version
 
