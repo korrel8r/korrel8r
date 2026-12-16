@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.9] - 2026-12-16
+
 ### Changed
 - Replace Gin with Go's standard `net/http` for REST and MCP HTTP routing, reducing dependencies.
   This changes some HTTP behaviour:
