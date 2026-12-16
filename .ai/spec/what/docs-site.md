@@ -36,5 +36,6 @@ The user guide and reference at `doc/content/`, published at https://korrel8r.gi
 
 ## Constraints
 
+- Never run `go mod tidy` in `doc/`. `doc/go.mod`'s `require github.com/imfing/hextra` is the Hugo theme, mounted via `hugo.yaml` and not imported by any Go package, so `go mod tidy` removes it and breaks the site build. Keep the line (marked `// indirect`) when updating doc module dependencies.
 - Docs must not contradict any `what/` rule. Behavioral detail belongs in the specs; the guide explains and demonstrates it.
 - The docs site is a separate audience from the specs: humans reading `doc/content/`, not agents reading `.ai/spec/`. Do not copy spec tables wholesale; link to the published site where a guide page already covers the topic.

@@ -95,6 +95,7 @@ Edit their source specifications/templates instead. Commit regenerated outputs w
 - Go tools are declared in `tools/go.mod` and run from the workspace with `go tool`; the `doc` module remains separate. Workspace modules share a dependency graph, so another module can raise a tool's transitive dependency version.
   - To update tools, run `GOWORK=off go -C tools get <tool>@<version>`, then `make check-tools` to ensure compatible versions.
   - Review changes to `tools/go.mod` and `tools/go.sum`.
+- Never run `go mod tidy` in `doc/`. The `require github.com/imfing/hextra` line in `doc/go.mod` is the Hugo theme, mounted via `hugo.yaml` and not imported by any Go package, so `go mod tidy` removes it and breaks the site build. When updating doc dependencies, keep that line (marked `// indirect`). See `.ai/spec/what/docs-site.md`.
 
 ### Logging Levels
 
