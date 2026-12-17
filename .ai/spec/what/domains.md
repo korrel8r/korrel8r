@@ -38,6 +38,7 @@ Contracts for the domains built into korrel8r: their classes, query selectors, a
 
 19. Class: `alert:alert`.
 20. Selector: a JSON object of label matchers, or an array of such objects, which matches any of them.
+20a. Selector labels that are absent from an alert returned by the Prometheus rules API are ignored when matching. The rules API omits Prometheus external labels, which clients such as the console include in queries built from Alertmanager data. A label present on the alert must still match exactly. [DONE: COO-2875]
 21. Store keys: `metrics` (Prometheus), `alertmanager`, and an optional `lokiRuler`. At least one of `metrics` or `alertmanager` is required. Log-based alerts need two calls: the Loki ruler supplies the rule definitions, and Alertmanager supplies the firing instances.
 22. Templates access alert objects with **capitalized Go field names**.
 
