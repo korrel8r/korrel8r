@@ -437,10 +437,14 @@ func convertLabelSetToMap(m model.LabelSet) map[string]string {
 }
 
 // matchesSubquery returns true if the prometheus alert matches part of korrel8r query.
+//
+// Labels in the query that are absent from the Prometheus alert (e.g. external labels) are ignored.
+// The Rules API omits Prometheus external labels, but queries built from
+// Alertmanager data (e.g. by the console) include them.
 func matchesSubquery(q map[string]string, a *v1.Alert) bool {
 	for k, v := range q {
-		v2 := string(a.Labels[model.LabelName(k)])
-		if v != v2 {
+		v2, ok := a.Labels[model.LabelName(k)]
+		if ok && v != string(v2) {
 			return false
 		}
 	}
