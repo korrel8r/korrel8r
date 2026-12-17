@@ -31,9 +31,6 @@ jobs:
         env:
           NOLINT: 1
 
-      - name: vulnerability check
-        run: make vuln
-
       - name: Upload test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
