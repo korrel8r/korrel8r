@@ -58,7 +58,7 @@ func ensureNamespacedRoute(t testing.TB, c client.Client) {
 		ObjectMeta: metav1.ObjectMeta{Name: key.Name, Namespace: key.Namespace},
 		Spec: routev1.RouteSpec{
 			To:   routev1.RouteTargetReference{Kind: "Service", Name: "thanos-querier"},
-			Port: &routev1.RoutePort{TargetPort: intstr.FromInt(9092)},
+			Port: &routev1.RoutePort{TargetPort: intstr.FromInt32(9092)},
 			TLS:  &routev1.TLSConfig{Termination: routev1.TLSTerminationReencrypt, InsecureEdgeTerminationPolicy: routev1.InsecureEdgeTerminationPolicyRedirect},
 		},
 	}

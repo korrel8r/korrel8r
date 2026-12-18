@@ -333,7 +333,7 @@ func (s *Store) Get(ctx context.Context, query korrel8r.Query, c *korrel8r.Const
 		return nil
 	}
 	gvk := class.GVK()
-	if _, err := s.c.RESTMapper().RESTMapping(gvk.GroupKind(), gvk.Version); err != nil {
+	if _, err := s.c.RESTMapper().RESTMappingWithContext(ctx, gvk.GroupKind(), gvk.Version); err != nil {
 		return err
 	}
 	appender := korrel8r.AppenderFunc(func(objs ...korrel8r.Object) {
