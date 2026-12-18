@@ -20,15 +20,29 @@ NAMESPACE?=korrel8r
 IMG?=$(REGISTRY_BASE)/korrel8r
 IMAGE=$(IMG):$(VERSION)
 
-BIN ?= _bin
+BIN ?= $(abspath _bin)
 export GOCOVERDIR := $(abspath _cover)
 $(shell mkdir -p $(GOCOVERDIR))
 
-# Tools from the tools module, included in go.work.
-GO_TOOL = go tool
-TOOL_DEPS = tools/go.mod tools/go.sum
 $(BIN):
 	@mkdir -p $@
+
+# Tools are declared in the separate tools module (not in go.work) and built into $(BIN).
+# Their dependencies are independent of the korrel8r build dependencies.
+# Use the variable as a prerequisite and in recipes; each tool is rebuilt when tools/go.mod or go.sum change.
+OAPI_CODEGEN=$(BIN)/oapi-codegen
+OPENAPI_MARKDOWN=$(BIN)/openapi-markdown
+GOMARKDOC=$(BIN)/gomarkdoc
+QTC=$(BIN)/qtc
+GOLANGCI_LINT=$(BIN)/golangci-lint
+SHFMT=$(BIN)/shfmt
+GOVULNCHECK=$(BIN)/govulncheck
+BENCHSTAT=$(BIN)/benchstat
+KUSTOMIZE=$(BIN)/kustomize
+HUGO=$(BIN)/hugo
+TOOLS=$(OAPI_CODEGEN) $(OPENAPI_MARKDOWN) $(GOMARKDOC) $(QTC) $(GOLANGCI_LINT) $(SHFMT) $(GOVULNCHECK) $(BENCHSTAT) $(KUSTOMIZE) $(HUGO)
+$(TOOLS): $(BIN)/%: tools/go.mod tools/go.sum | $(BIN)
+	cp -f "$$(GOWORK=off go -C tools tool -n $*)" $@
 
 # Main and sub-modules
 GO_MODULES=. ./pkg/mcp ./pkg/api ./tools
@@ -72,21 +86,21 @@ endif
 $(VERSION_TXT):
 	echo $(VERSION) > $@
 
-$(GEN_OPENAPI_API): $(OPENAPI_SPEC) $(TOOL_DEPS)
-	$(GO_TOOL) oapi-codegen -generate types,spec -package api -o $@ $<
+$(GEN_OPENAPI_API): $(OPENAPI_SPEC) $(OAPI_CODEGEN)
+	$(OAPI_CODEGEN) -generate types,spec -package api -o $@ $<
 
-$(GEN_OPENAPI_IMPL): $(OPENAPI_SPEC) $(TOOL_DEPS)
-	$(GO_TOOL) oapi-codegen -generate std-http -package rest -import-mapping "$<:github.com/korrel8r/korrel8r/pkg/api" -alias-types -o $@ $<
+$(GEN_OPENAPI_IMPL): $(OPENAPI_SPEC) $(OAPI_CODEGEN)
+	$(OAPI_CODEGEN) -generate std-http -package rest -import-mapping "$<:github.com/korrel8r/korrel8r/pkg/api" -alias-types -o $@ $<
 
 # Compile quicktemplate files to go.
-$(GEN_QUICKRULES): $(wildcard $(dir $(GEN_QUICKRULES))*.qtpl) $(TOOL_DEPS)
-	go generate ./$(dir $@)
+$(GEN_QUICKRULES): $(wildcard $(dir $(GEN_QUICKRULES))*.qtpl) $(QTC)
+	PATH=$(BIN):$$PATH go generate ./$(dir $@)
 	hack/gen-applyfuncs.sh $(dir $@) | gofmt > $@
 
 # Generate the pkg/domains/*/doc.md files that are embedded in the korrel8r executable.
-%/doc.md: %/doc.go $(shell find doc/gomarkdoc) $(TOOL_DEPS)
+%/doc.md: %/doc.go $(shell find doc/gomarkdoc) $(GOMARKDOC)
 	@mkdir -p $(dir $@)
-	@$(GO_TOOL) gomarkdoc ./$(dir $@) --template-file file=doc/gomarkdoc/file.gotxt | sed -E 's/[Pp]ackage *[a-zA-Z0-9]+ *(is a)? *(korrel8r)? *(domain)? *(for)? *//' > $@
+	@$(GOMARKDOC) ./$(dir $@) --template-file file=doc/gomarkdoc/file.gotxt | sed -E 's/[Pp]ackage *[a-zA-Z0-9]+ *(is a)? *(korrel8r)? *(domain)? *(for)? *//' > $@
 
 SHELLCHECK:= $(BIN)/shellcheck
 $(SHELLCHECK):
@@ -94,8 +108,7 @@ $(SHELLCHECK):
 	./hack/install-shellcheck.sh $(BIN) 0.10.0
 
 .PHONY: check-tools
-check-tools: ## Build all pinned Go tools to catch incompatible transitive dependencies.
-	go -C tools build tool
+check-tools: $(TOOLS) ## Build all pinned Go tools into $(BIN) to catch incompatible transitive dependencies.
 
 .PHONY: go-mod-tidy
 # Generated Go files must exist before tidy, especially after make clean.
@@ -103,9 +116,9 @@ go-mod-tidy: generate ## Tidy dependencies in the main and submodules.
 	@set -e; for d in $(GO_MODULES); do go -C "$$d" mod tidy; done
 
 ifndef NOLINT
-lint: go-mod-tidy check-tools generate $(SHELLCHECK) ## Run the linter to find and fix code style problems.
-	$(GO_TOOL) golangci-lint run --fix
-	$(GO_TOOL) shfmt -l -w ./**/*.sh
+lint: go-mod-tidy generate $(GOLANGCI_LINT) $(SHFMT) $(SHELLCHECK) ## Run the linter to find and fix code style problems.
+	$(GOLANGCI_LINT) run --fix
+	$(SHFMT) -l -w ./**/*.sh
 	$(SHELLCHECK) -x -S style hack/*.sh
 else
 lint: ## Linting skipped (NOLINT is set).
@@ -121,9 +134,9 @@ test: lint							 ## Run all tests, requires cluster. Set NO_CLUSTER=1 to skip c
 	go -C pkg/mcp test -fullpath -race ./... $(TEST_FLAGS)
 
 .PHONY: vuln
-vuln: ## Check Go dependencies for known vulnerabilities.
+vuln: $(GOVULNCHECK) ## Check Go dependencies for known vulnerabilities.
 	go version
-	$(GO_TOOL) govulncheck $(VULN_FLAGS) ./...
+	$(GOVULNCHECK) $(VULN_FLAGS) ./...
 
 test-clean: ## Remove test namespaces from the cluster
 	kubectl delete ns -l test=korrel8r
@@ -154,7 +167,7 @@ test-setup-clean: $(TEST_SETUP_DIR)  ## Remove observability components installe
 	$(MAKE) -C $(TEST_SETUP_DIR)/openshift clean-cluster -j5
 
 .PHONY: cover
-cover:  ## Run tests with accumulated coverage stats in _cover.
+cover: ## Run tests with accumulated coverage stats in _cover.
 	@rm -rf  $(GOCOVERDIR) ; mkdir -p $(GOCOVERDIR)
 	@echo ==== Individual package test coverage ====
 	go test -fullpath -cover $(TEST_FLAGS) ./... -test.gocoverdir=$(GOCOVERDIR)
@@ -167,10 +180,10 @@ BENCH_NAME?=$(DESCRIBE)
 BENCH_PKG?=./...
 BENCH_COUNT?=6
 .PHONY: bench
-bench:
+bench: $(BENCHSTAT)
 	mkdir -p _bench
 	go test -v -bench=. -run=- -count=$(BENCH_COUNT) $(BENCH_PKG) | tee _bench/$(BENCH_NAME).bench
-	$(GO_TOOL) benchstat _bench/*
+	$(BENCHSTAT) _bench/*
 
 image-build: lint kustomize-edit ## Build image locally, don't push.
 	$(IMGTOOL) build --tag=$(IMAGE) -f Containerfile .
@@ -184,10 +197,10 @@ image-latest: image ## Build and push image with 'latest' alias
 WAIT_DEPLOYMENT=hack/wait.sh rollout $(NAMESPACE) deployment.apps/korrel8r
 DEPLOY_ROUTE=kubectl apply -k config/route -n $(NAMESPACE) || echo "skipping route" # Non-openshift cluster
 
-kustomize-edit:
+kustomize-edit: $(KUSTOMIZE)
 	cd config; \
-	$(GO_TOOL) kustomize edit set image "korrel8r=$(IMAGE)"; \
-	$(GO_TOOL) kustomize edit set namespace "$(NAMESPACE)"; \
+	$(KUSTOMIZE) edit set image "korrel8r=$(IMAGE)"; \
+	$(KUSTOMIZE) edit set namespace "$(NAMESPACE)"; \
 	sed -i 's/^  name: .*/  name: $(NAMESPACE)/' namespace.yaml
 
 deploy: image ## Deploy the freshly built image with CRD watch RBAC.
@@ -229,9 +242,9 @@ doc: doc/public ## Generate documentation
 	$(MAKE) check-links
 
 .PHONY: preview
-preview: doc/public ## Preview documentation in browser at http://localhost:1313
+preview: doc/public $(HUGO) ## Preview documentation in browser at http://localhost:1313
 	@rm -rf $<
-	$(GO_TOOL) hugo server --source doc --baseURL http://localhost:1313 --bind 0.0.0.0
+	$(HUGO) server --source doc --baseURL http://localhost:1313 --bind 0.0.0.0
 	@touch $<
 
 .PHONY: check-links
@@ -255,9 +268,9 @@ doc/content/docs/reference/quickrules.md: pkg/rules/quickrules/doc.md $(FRONT)
 
 DOC_PUBLIC+=doc/content/docs/reference/rest/index.md
 CLEANFILES+=doc/content/docs/reference/rest
-doc/content/docs/reference/rest/index.md: $(OPENAPI_SPEC) $(MAKEFILE_LIST) $(FRONT) $(TOOL_DEPS)
+doc/content/docs/reference/rest/index.md: $(OPENAPI_SPEC) $(MAKEFILE_LIST) $(FRONT) $(OPENAPI_MARKDOWN)
 	@mkdir -p $(dir $@)
-	$(GO_TOOL) openapi-markdown -o $@ -title "REST API" -description "HTTP API reference" $<
+	$(OPENAPI_MARKDOWN) -o $@ -title "REST API" -description "HTTP API reference" $<
 	@sed -i 's/^# REST API$$//'	$@				# Remove redundant header
 	@perl -pi -e 'if (/^### ((?:PUT|GET|POST|DELETE|PATCH) .+)$$/) { my $$t = $$1; (my $$a = lc $$t) =~ s/[^a-z0-9]//g; $$_ = "### $$t {#$$a}\n"; }' $@ # Fix anchors
 	@$(FRONT) $@ 'title: REST API' 'description: HTTP API reference' 'weight: 80'
@@ -292,17 +305,17 @@ doc/content/docs/reference/mcp/index.md: $(shell find pkg/mcp) cmd/korrel8r-docg
 
 DOC_PUBLIC+=doc/content/docs/reference/template-functions.md
 CLEANFILES+=doc/content/docs/reference/template-functions.md
-doc/content/docs/reference/template-functions.md: pkg/engine/template_funcs.go $(MAKEFILE_LIST) $(FRONT) $(TOOL_DEPS)
+doc/content/docs/reference/template-functions.md: pkg/engine/template_funcs.go $(MAKEFILE_LIST) $(FRONT) $(GOMARKDOC)
 	@mkdir -p $(dir $@)
 	@echo > $@
-	@$(GO_TOOL) gomarkdoc -u ./pkg/engine \
+	@$(GOMARKDOC) -u ./pkg/engine \
     -t 'package={{range .Types}}{{range .Methods}}{{if eq .Name "TemplateFuncs"}}{{template "doc" .Doc}}{{"\n\n"}}{{end}}{{end}}{{end}}' >> $@
-	@$(GO_TOOL) gomarkdoc -u $(shell go list ./pkg/domains/...) \
+	@$(GOMARKDOC) -u $(shell go list ./pkg/domains/...) \
      -t 'package={{range .Types}}{{range .Methods}}{{if eq .Name "TemplateFuncs"}}## {{$$.Name}}{{"\n"}}{{template "doc" .Doc}}{{"\n\n"}}{{end}}{{end}}{{end}}' >> $@
 	@$(FRONT) $@ 'title: Template Functions' 'description: Functions available in rule templates' 'weight: 40'
 
-doc/public: $(DOC_PUBLIC) $(shell find doc/* -name public -prune -o -print) $(TOOL_DEPS)
-	$(GO_TOOL) hugo --quiet --source doc
+doc/public: $(DOC_PUBLIC) $(shell find doc/* -name public -prune -o -print) $(HUGO)
+	$(HUGO) --quiet --source doc
 	@touch $@
 CLEANFILES+=doc/public
 CLEANFILES+=$(DOC_PUBLIC)

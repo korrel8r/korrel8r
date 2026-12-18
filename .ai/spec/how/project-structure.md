@@ -1,11 +1,11 @@
 # Project Structure
 
-Go workspace (`go.work`) with four modules from this checkout:
+Go workspace (`go.work`) with three modules from this checkout:
 - the main module `github.com/korrel8r/korrel8r`;
 - `pkg/api`: REST types, the embedded OpenAPI spec, and lightweight token helpers;
 - `pkg/mcp`: the MCP server and REST client;
-- `tools`: pinned `go tool` dependencies.
 
+`tools` is a separate module outside the workspace: pinned tool dependencies, built into `_bin/` by `make`.
 `doc/` is a separate Hugo module. The application modules require *released* versions of `pkg/api` and `pkg/mcp` for outside consumers. Inside the workspace the local copies are used. Use `GOWORK=off` to check standalone resolution.
 
 ## Module Map

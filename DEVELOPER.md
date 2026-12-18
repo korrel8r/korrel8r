@@ -91,8 +91,8 @@ Edit their source specifications/templates instead. Commit regenerated outputs w
 - Avoid broad refactors in bug fixes. Do not add dependencies unless necessary.
 - For shell changes, follow existing scripts; lint runs `shfmt` and `shellcheck`.
 - `make lint` is mutating: it runs generation, `go mod tidy`, `golangci-lint --fix`, and `shfmt -w`.
-- `go.work` uses the main, `pkg/api`, `pkg/mcp`, and `tools` modules from this checkout. The application modules still require released versions for consumers outside the workspace. Use `GOWORK=off` to check standalone module resolution.
-- Go tools are declared in `tools/go.mod` and run from the workspace with `go tool`; the `doc` module remains separate. Workspace modules share a dependency graph, so another module can raise a tool's transitive dependency version.
+- `go.work` uses the main, `pkg/api`, and `pkg/mcp` modules from this checkout (`tools` is not in the workspace). The application modules still require released versions for consumers outside the workspace. Use `GOWORK=off` to check standalone module resolution.
+- Go tools are declared in `tools/go.mod` and built individually into `_bin/` by `make` (see the tool variables in the Makefile), so tool dependencies never affect korrel8r builds; the `doc` module remains separate. Run tools as `_bin/<name>`.
   - To update tools, run `GOWORK=off go -C tools get <tool>@<version>`, then `make check-tools` to ensure compatible versions.
   - Review changes to `tools/go.mod` and `tools/go.sum`.
 - Never run `go mod tidy` in `doc/`. The `require github.com/imfing/hextra` line in `doc/go.mod` is the Hugo theme, mounted via `hugo.yaml` and not imported by any Go package, so `go mod tidy` removes it and breaks the site build. When updating doc dependencies, keep that line (marked `// indirect`). See `.ai/spec/what/docs-site.md`.

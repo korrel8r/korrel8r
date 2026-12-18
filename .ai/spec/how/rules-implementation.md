@@ -11,7 +11,7 @@ How template rules, compiled quickrules and status rules are implemented, genera
 | `pkg/rules/helpers.go` | `Fail`, `Require`, `RequireAll`, `Empty`, `Default`, `ToJSON` | Helpers shared by both rule types. They panic to mean "rule does not apply". |
 | `pkg/rules/missing.go` | `MissingClasses.{Add, DropRule, DropStatusRule, Log}` | Aggregated report of unknown classes and dropped rules. |
 | `pkg/rules/quickrules/*.qtpl` | `{% func Name(o interface{}) %}` plus a YAML annotation | **Sources.** One file per start domain: alert, incident, k8s, kubevirt, log, metric, netflow, trace. |
-| `pkg/rules/quickrules/*.qtpl.go` | `StreamName` | **Generated** by `go tool qtc` (`//go:generate` in `quickrules.go`). |
+| `pkg/rules/quickrules/*.qtpl.go` | `StreamName` | **Generated** by `qtc` (built into `_bin/` by `make`) (`//go:generate` in `quickrules.go`). |
 | `pkg/rules/quickrules/applyfuncs.go` | `applyFuncs` | **Generated** by `hack/gen-applyfuncs.sh`: a name → `StreamName` map. |
 | `pkg/rules/quickrules/quickrules.go` | `Rules`, `parseRuleAnnotations`, `newRule`, `ruleSpec` | Reads the embedded `*.qtpl` sources at runtime, parses annotations, resolves classes, and builds rules. |
 | `pkg/rules/quickrules/status.go` | `StatusRules`, `compiledStatus` | Built-in status rules written as Go functions, using k8s health, alert and log helpers. |

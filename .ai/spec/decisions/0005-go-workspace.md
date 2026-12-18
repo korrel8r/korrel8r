@@ -8,7 +8,7 @@
 After `pkg/api` and `pkg/mcp` became separate modules (0002), local development used `replace` directives. Those break `go install …@version` for downstream users and can leak unreleased code into release builds.
 
 ## Decision
-`go.work` includes the main module, `pkg/api`, `pkg/mcp` and `tools`. Module `go.mod` files require **released** versions of the submodules. Pinned tools are declared in `tools/go.mod` and run with `go tool`. `doc/` stays a separate module outside the workspace.
+`go.work` includes the main module, `pkg/api`, and `pkg/mcp`; `tools` is deliberately excluded. Module `go.mod` files require **released** versions of the submodules. Pinned tools are declared in `tools/go.mod` and built individually into `_bin/` by `make` (one Makefile rule per tool, see the Makefile), keeping tool dependencies out of the workspace's merged dependency graph. `doc/` stays a separate module outside the workspace.
 
 ## Consequences
 - Local builds use the checkout. Consumers resolve released versions.
