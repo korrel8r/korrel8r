@@ -4,5 +4,4 @@ use (
 	.
 	./pkg/api
 	./pkg/mcp
-	./tools
 )
