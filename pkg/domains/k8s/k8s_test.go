@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/meta/testrestmapper"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -117,7 +118,7 @@ func TestDomain_Query_error(t *testing.T) {
 
 func TestStore_Get(t *testing.T) {
 	c := fake.NewClientBuilder().
-		WithRESTMapper(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme)).
+		WithRESTMapper(meta.ToRESTMapperWithContext(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme))).
 		WithObjects(
 			&corev1.Pod{
 				ObjectMeta: metav1.ObjectMeta{Name: "fred", Namespace: "x", Labels: map[string]string{"app": "foo"}},
@@ -202,7 +203,7 @@ func TestStore_Get_StripsManagedFields(t *testing.T) {
 		FieldsV1:   metav1.NewFieldsV1(`{"f:metadata":{"f:labels":{}}}`),
 	}}
 	c := fake.NewClientBuilder().
-		WithRESTMapper(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme)).
+		WithRESTMapper(meta.ToRESTMapperWithContext(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme))).
 		WithObjects(&corev1.Pod{
 			ObjectMeta: metav1.ObjectMeta{Name: "fred", Namespace: "x", ManagedFields: managed},
 		}).Build()
@@ -243,7 +244,7 @@ func TestStore_Get_Constraint(t *testing.T) {
 	}
 	early, ontime, late := testPod("early", start.Add(-time.Second)), testPod("ontime", start.Add(time.Second)), testPod("late", end.Add(time.Second))
 	c := fake.NewClientBuilder().
-		WithRESTMapper(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme)).
+		WithRESTMapper(meta.ToRESTMapperWithContext(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme))).
 		WithObjects(early, ontime, late).Build()
 	store, err := Domain.NewStore(c, &rest.Config{})
 	require.NoError(t, err)

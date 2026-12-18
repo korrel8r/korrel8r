@@ -21,6 +21,7 @@ import (
 	"github.com/korrel8r/korrel8r/pkg/status"
 	"github.com/korrel8r/korrel8r/pkg/unique"
 	"github.com/stretchr/testify/assert"
+	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/meta/testrestmapper"
 	"k8s.io/apimachinery/pkg/apis/meta/internalversion/scheme"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -145,7 +146,7 @@ var customResourcesForTests = []*metav1.APIResourceList{
 
 func setup() *engine.Engine {
 	c := fake.NewClientBuilder().
-		WithRESTMapper(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme)).
+		WithRESTMapper(meta.ToRESTMapperWithContext(testrestmapper.TestOnlyStaticRESTMapper(scheme.Scheme))).
 		Build()
 	s, err := k8s.Domain.NewStoreWithDiscovery(
 		c,
