@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -362,12 +363,34 @@ func currentWatcher(t *testing.T, d *domain) *crdWatcher {
 	return w
 }
 
+// lockedDiscovery guards FakeDiscovery.Resources, which the fake reads without locking.
+type lockedDiscovery struct {
+	*fakediscovery.FakeDiscovery
+	mu sync.Mutex
+}
+
+func newLockedDiscovery(r []*metav1.APIResourceList) *lockedDiscovery {
+	return &lockedDiscovery{FakeDiscovery: &fakediscovery.FakeDiscovery{Fake: &clienttesting.Fake{Resources: r}}}
+}
+
+func (l *lockedDiscovery) setResources(r []*metav1.APIResourceList) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.Resources = r
+}
+
+func (l *lockedDiscovery) ServerGroupsAndResources() ([]*metav1.APIGroup, []*metav1.APIResourceList, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.FakeDiscovery.ServerGroupsAndResources()
+}
+
 func TestWatchClasses(t *testing.T) {
 	fastWatchRetry(t)
 	d := newDomain()
 	c := newTestWatchClient()
-	fake := &clienttesting.Fake{Resources: widgets("watch.example.io", "Widget")}
-	d.startWatch(c, &fakediscovery.FakeDiscovery{Fake: fake})
+	di := newLockedDiscovery(widgets("watch.example.io", "Widget"))
+	d.startWatch(c, di)
 	currentWatcher(t, d)
 
 	w := watch.NewFake()
@@ -378,9 +401,7 @@ func TestWatchClasses(t *testing.T) {
 	// A CRD added while the watch is down is found on reconnect, even if
 	// the new watch sends no events for existing CRDs.
 	w.Stop()
-	fake.Lock()
-	fake.Resources = widgets("watch.example.io", "Widget", "Gadget")
-	fake.Unlock()
+	di.setResources(widgets("watch.example.io", "Widget", "Gadget"))
 	w = watch.NewFake()
 	c.watchers <- w
 	assert.Eventually(t, func() bool { return d.Class("Gadget.v1.watch.example.io") != nil }, time.Second, time.Millisecond)
@@ -391,8 +412,8 @@ func TestWatchUpdatesResourceMetadata(t *testing.T) {
 	fastWatchRetry(t)
 	d := newDomain()
 	c := newTestWatchClient()
-	fake := &clienttesting.Fake{Resources: widgets("metadata.example.io", "Widget")}
-	d.startWatch(c, &fakediscovery.FakeDiscovery{Fake: fake})
+	di := newLockedDiscovery(widgets("metadata.example.io", "Widget"))
+	d.startWatch(c, di)
 	currentWatcher(t, d)
 
 	w := watch.NewFake()
@@ -405,11 +426,9 @@ func TestWatchUpdatesResourceMetadata(t *testing.T) {
 	class := d.Class("Widget.v1.metadata.example.io")
 	require.NotNil(t, class)
 
-	fake.Lock()
-	fake.Resources = []*metav1.APIResourceList{{GroupVersion: apiVersion, APIResources: []metav1.APIResource{{
+	di.setResources([]*metav1.APIResourceList{{GroupVersion: apiVersion, APIResources: []metav1.APIResource{{
 		Name: "renamedwidgets", Kind: "Widget", Namespaced: false,
-	}}}}
-	fake.Unlock()
+	}}}})
 	w.Modify(&unstructured.Unstructured{})
 	assert.Eventually(t, func() bool {
 		return d.CRDName(apiVersion, "Widget") == "renamedwidgets.metadata.example.io"
