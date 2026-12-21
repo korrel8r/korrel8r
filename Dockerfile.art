@@ -6,8 +6,9 @@ COPY . .
 
 ENV CGO_ENABLED=1
 ENV GOEXPERIMENT=strictfipsruntime
+ENV GOFIPS140=certified
 
-RUN go build -tags strictfipsruntime,openssl ./cmd/korrel8r
+RUN go build -tags strictfipsruntime,no_openssl ./cmd/korrel8r
 
 FROM registry.redhat.io/ubi9/ubi-minimal:latest@sha256:8eb2830d0936237fc13a1f2f7e45aecf90d69043380ad167fad0343632937f41
 WORKDIR /
