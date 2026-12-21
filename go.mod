@@ -5,7 +5,7 @@ module github.com/korrel8r/korrel8r
 // - Containerfile (builder image must be compatible)
 // The preferred build toolchain may be newer to pick up standard library security fixes
 // without raising the minimum required by downstream users.
-go 1.26.10
+go 1.27.0
 
 require (
 	github.com/Masterminds/sprig/v3 v3.3.0
