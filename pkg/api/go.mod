@@ -1,6 +1,6 @@
 module github.com/korrel8r/korrel8r/pkg/api
 
-go 1.27.0
+go 1.26.10
 
 require (
 	github.com/getkin/kin-openapi v0.154.0
