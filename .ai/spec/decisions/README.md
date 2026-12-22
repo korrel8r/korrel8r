@@ -36,3 +36,5 @@ Write a record for a choice that constrains future work and would be expensive t
 | 0003 | Per-user sessions with delegated authorization | Accepted |
 | 0004 | Traversal limits return partial graphs, not errors | Accepted |
 | 0005 | Go workspace instead of replace directives | Accepted |
+| 0006 | Remove bytedance/sonic, use standard JSON | Accepted |
+| 0007 | Use go-task/slim-sprig instead of Masterminds/sprig | Accepted |

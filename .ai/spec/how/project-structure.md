@@ -39,6 +39,8 @@ Go workspace (`go.work`) with three modules from this checkout:
 | `internal/pkg/prometheus/` | `EffectiveURL`, `CanAccessPrometheusAPI` | SelfSubjectAccessReview-based selection between cluster and tenancy ports. |
 | `internal/pkg/loki/` | | Loki/LokiStack client shared by the log and netflow domains. |
 | `internal/pkg/tlsprofile/` | `NewTLSConfig` | Maps TLS flags (IANA/OpenSSL names) to a `tls.Config`. |
+| `internal/pkg/json/` | `Marshal`, `Unmarshal`, `NewEncoder`, `NewDecoder`, `Valid` | Single place to change the JSON implementation (decision 0006). Wraps `encoding/json`. |
+| `internal/pkg/yaml/` | `Marshal`, `Unmarshal`, `UnmarshalStrict` | YAML wrappers over the k8s YAML package. |
 | `internal/pkg/logging/` | `Log`, `Init`, `SetVerbose` | logr setup and runtime verbosity. |
 | `internal/pkg/test/mock/` | `mock.Domain`, `mock.Store`, `NewStoreConfig` | Mock domain and store used by tests and `mockData` store configs. |
 | `internal/pkg/test/domain/` | fixtures, `tests.go`, `benchmarks.go` | Reusable conformance tests and benchmarks for domains. |
