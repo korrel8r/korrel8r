@@ -16,7 +16,7 @@ import (
 
 // TemplateFuncs that are always available
 //
-// The standard [Go template] and [Sprig] library functions are always available, as are the following:
+// The standard [Go template] and [Slim-Sprig] library functions are always available, as are the following:
 //
 //	currentRule
 //	  Returns the [korrel8r.Rule] currently being evaluated
@@ -37,7 +37,7 @@ import (
 //	    Returns the spec.host of the named OpenShift route.
 //	    Returns an error if the route is not found.
 //
-// [Sprig]: http://masterminds.github.io/sprig/
+// [Slim-Sprig]: https://github.com/go-task/slim-sprig
 // [Go template]: https://pkg.go.dev/text/template#hdr-Functions
 func (e *Engine) TemplateFuncs() template.FuncMap {
 	return template.FuncMap{

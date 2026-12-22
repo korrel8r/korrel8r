@@ -8,7 +8,7 @@ import (
 
 	"maps"
 
-	"github.com/Masterminds/sprig/v3"
+	"github.com/go-task/slim-sprig/v3"
 	"github.com/korrel8r/korrel8r/pkg/config"
 	"github.com/korrel8r/korrel8r/pkg/korrel8r"
 	"github.com/korrel8r/korrel8r/pkg/rules"

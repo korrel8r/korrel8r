@@ -9,7 +9,7 @@ weight: 40
 
 TemplateFuncs that are always available
 
-The standard [Go template](<https://pkg.go.dev/text/template#hdr-Functions>) and [Sprig](<http://masterminds.github.io/sprig/>) library functions are always available, as are the following:
+The standard [Go template](<https://pkg.go.dev/text/template#hdr-Functions>) and [Slim\\\-Sprig](<https://github.com/go-task/slim-sprig>) library functions are always available, as are the following:
 
 ```
 currentRule

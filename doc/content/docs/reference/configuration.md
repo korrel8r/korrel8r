@@ -135,7 +135,7 @@ Named templates are invoked from rule or status templates using the standard Go 
 ```
 
 The `<data>` expression becomes `.` inside the named template.
-Use the [sprig](http://masterminds.github.io/sprig/) `dict` function to pass named parameters:
+Use the [slim-sprig](https://go-task.github.io/slim-sprig/) `dict` function to pass named parameters:
 
 ```yaml
 templates:
