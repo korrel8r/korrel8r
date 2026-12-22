@@ -1,15 +1,15 @@
 // Copyright: This file is part of korrel8r, released under https://github.com/korrel8r/korrel8r/blob/main/LICENSE
 
-// Package json is a drop-in replacement for encoding/json using bytedance/sonic for performance.
-// On amd64/arm64, sonic uses JIT compilation for faster JSON processing.
-// On other architectures, sonic falls back to encoding/json transparently.
+// Package json is a thin wrapper for encoding/json, kept as a single place to change the JSON implementation.
+//
+// bytedance/sonic was removed: it was 2-3x faster at marshaling in micro-benchmarks,
+// but made no measurable difference to CLI or REST server end-to-end times,
+// and it brought 8 extra module dependencies and a larger binary.
 package json
 
 import (
 	stdjson "encoding/json"
 	"io"
-
-	"github.com/bytedance/sonic"
 )
 
 // Type aliases from encoding/json for compatibility.
@@ -19,24 +19,16 @@ type (
 	Marshaler             = stdjson.Marshaler
 	Unmarshaler           = stdjson.Unmarshaler
 	InvalidUnmarshalError = stdjson.InvalidUnmarshalError
+	Encoder               = stdjson.Encoder
+	Decoder               = stdjson.Decoder
 )
 
-var std = sonic.ConfigStd
-
-func Marshal(v any) ([]byte, error) { return std.Marshal(v) }
+func Marshal(v any) ([]byte, error) { return stdjson.Marshal(v) }
 func MarshalIndent(v any, prefix, indent string) ([]byte, error) {
-	return std.MarshalIndent(v, prefix, indent)
+	return stdjson.MarshalIndent(v, prefix, indent)
 }
-func Unmarshal(data []byte, v any) error       { return std.Unmarshal(data, v) }
-func UnmarshalString(data string, v any) error { return std.UnmarshalFromString(data, v) }
-func Valid(data []byte) bool                   { return std.Valid(data) }
-
-// Encoder writes JSON to an output stream.
-type Encoder struct{ sonic.Encoder }
-
-func NewEncoder(w io.Writer) *Encoder { return &Encoder{std.NewEncoder(w)} }
-
-// Decoder reads JSON from an input stream.
-type Decoder struct{ sonic.Decoder }
-
-func NewDecoder(r io.Reader) *Decoder { return &Decoder{std.NewDecoder(r)} }
+func Unmarshal(data []byte, v any) error       { return stdjson.Unmarshal(data, v) }
+func UnmarshalString(data string, v any) error { return stdjson.Unmarshal([]byte(data), v) }
+func Valid(data []byte) bool                   { return stdjson.Valid(data) }
+func NewEncoder(w io.Writer) *Encoder          { return stdjson.NewEncoder(w) }
+func NewDecoder(r io.Reader) *Decoder          { return stdjson.NewDecoder(r) }
