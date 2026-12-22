@@ -16,15 +16,13 @@ import (
 	"github.com/korrel8r/korrel8r/pkg/engine"
 	"github.com/korrel8r/korrel8r/pkg/result"
 	"github.com/korrel8r/korrel8r/pkg/rules/quickrules"
-	routev1 "github.com/openshift/api/route/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
-	"k8s.io/apimachinery/pkg/util/intstr"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/config"
@@ -37,7 +35,6 @@ func metricRequireCluster(t testing.TB) client.Client {
 	require.NoError(t, err)
 	scheme := runtime.NewScheme()
 	require.NoError(t, clientgoscheme.AddToScheme(scheme))
-	require.NoError(t, routev1.AddToScheme(scheme))
 	c, err := client.New(cfg, client.Options{Scheme: scheme})
 	require.NoError(t, err)
 	return c
@@ -47,21 +44,25 @@ func metricRequireCluster(t testing.TB) client.Client {
 func ensureNamespacedRoute(t testing.TB, c client.Client) {
 	t.Helper()
 	key := types.NamespacedName{Namespace: "openshift-monitoring", Name: "thanos-querier-namespaced"}
-	route := &routev1.Route{}
+	gvk := schema.GroupVersionKind{Group: "route.openshift.io", Version: "v1", Kind: "Route"}
+	route := &unstructured.Unstructured{}
+	route.SetGroupVersionKind(gvk)
 	err := c.Get(t.Context(), key, route)
 	if err == nil {
 		return
 	}
 	require.True(t, apierrors.IsNotFound(err), "get namespaced Thanos route: %v", err)
 
-	route = &routev1.Route{
-		ObjectMeta: metav1.ObjectMeta{Name: key.Name, Namespace: key.Namespace},
-		Spec: routev1.RouteSpec{
-			To:   routev1.RouteTargetReference{Kind: "Service", Name: "thanos-querier"},
-			Port: &routev1.RoutePort{TargetPort: intstr.FromInt32(9092)},
-			TLS:  &routev1.TLSConfig{Termination: routev1.TLSTerminationReencrypt, InsecureEdgeTerminationPolicy: routev1.InsecureEdgeTerminationPolicyRedirect},
+	route = &unstructured.Unstructured{Object: map[string]any{
+		"spec": map[string]any{
+			"to":   map[string]any{"kind": "Service", "name": "thanos-querier"},
+			"port": map[string]any{"targetPort": int64(9092)},
+			"tls":  map[string]any{"termination": "reencrypt", "insecureEdgeTerminationPolicy": "Redirect"},
 		},
-	}
+	}}
+	route.SetGroupVersionKind(gvk)
+	route.SetName(key.Name)
+	route.SetNamespace(key.Namespace)
 	err = c.Create(t.Context(), route)
 	require.True(t, err == nil || apierrors.IsAlreadyExists(err), "create namespaced Thanos route: %v", err)
 }
