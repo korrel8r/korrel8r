@@ -13,6 +13,7 @@ require (
 require (
 	github.com/getkin/kin-openapi v0.154.0 // indirect
 	github.com/go-openapi/jsonpointer v1.0.4 // indirect
+	github.com/go-openapi/testify/v2 v2.9.0 // indirect
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
