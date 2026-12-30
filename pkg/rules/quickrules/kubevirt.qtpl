@@ -503,6 +503,7 @@ k8s:Pod:{"namespace":{%q= ns %},"labels":{"cdi.kubevirt.io/storage.import.import
 {% endfunc %}
 
 # VmToNetAttachDef finds NetworkAttachmentDefinitions referenced by a VirtualMachine.
+# Network names may be unqualified or use the namespace/name form.
 name: VmToNetAttachDef
 start:
   domain: k8s
@@ -520,15 +521,19 @@ goal:
 {% for _, n := range networks %}
 {% code net := n.(map[string]any) %}
 {% if m, ok := net["multus"].(map[string]any); ok %}
-{% code netName := m["networkName"].(string) %}
-{% if !strings.Contains(netName, "/") %}
-k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":{%q= ns %},"name":{%q= netName %}}
-{% endif %}
+{% code
+	networkNamespace, networkName, qualified := strings.Cut(m["networkName"].(string), "/")
+	if !qualified {
+		networkName, networkNamespace = networkNamespace, ns
+	}
+%}
+k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":{%q= networkNamespace %},"name":{%q= networkName %}}
 {% endif %}
 {% endfor %}
 {% endfunc %}
 
 # VmiToNetAttachDef finds NetworkAttachmentDefinitions referenced by a VirtualMachineInstance.
+# Network names may be unqualified or use the namespace/name form.
 name: VmiToNetAttachDef
 start:
   domain: k8s
@@ -546,10 +551,13 @@ goal:
 {% for _, n := range networks %}
 {% code net := n.(map[string]any) %}
 {% if m, ok := net["multus"].(map[string]any); ok %}
-{% code netName := m["networkName"].(string) %}
-{% if !strings.Contains(netName, "/") %}
-k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":{%q= ns %},"name":{%q= netName %}}
-{% endif %}
+{% code
+	networkNamespace, networkName, qualified := strings.Cut(m["networkName"].(string), "/")
+	if !qualified {
+		networkName, networkNamespace = networkNamespace, ns
+	}
+%}
+k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":{%q= networkNamespace %},"name":{%q= networkName %}}
 {% endif %}
 {% endfor %}
 {% endfunc %}

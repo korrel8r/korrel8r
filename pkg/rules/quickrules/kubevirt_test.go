@@ -445,12 +445,20 @@ func TestKubevirtRules(t *testing.T) {
 							"networks": []k8s.Object{
 								{"name": "default", "pod": k8s.Object{}},
 								{"name": "net1", "multus": k8s.Object{"networkName": "my-nad"}},
+								{"name": "net2", "multus": k8s.Object{"networkName": "vm-ns/local-nad"}},
+								{"name": "net3", "multus": k8s.Object{"networkName": "other-ns/shared-nad"}},
+								{"name": "net4", "multus": k8s.Object{"networkName": "another-nad"}},
 							},
 						},
 					},
 				},
 			}),
-			want: []string{`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"my-nad"}`},
+			want: []string{
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"my-nad"}`,
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"local-nad"}`,
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"other-ns","name":"shared-nad"}`,
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"another-nad"}`,
+			},
 		},
 		{
 			rule: "VmiToNetAttachDef",
@@ -459,10 +467,18 @@ func TestKubevirtRules(t *testing.T) {
 					"networks": []k8s.Object{
 						{"name": "default", "pod": k8s.Object{}},
 						{"name": "net1", "multus": k8s.Object{"networkName": "my-nad"}},
+						{"name": "net2", "multus": k8s.Object{"networkName": "vm-ns/local-nad"}},
+						{"name": "net3", "multus": k8s.Object{"networkName": "other-ns/shared-nad"}},
+						{"name": "net4", "multus": k8s.Object{"networkName": "another-nad"}},
 					},
 				},
 			}),
-			want: []string{`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"my-nad"}`},
+			want: []string{
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"my-nad"}`,
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"local-nad"}`,
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"other-ns","name":"shared-nad"}`,
+				`k8s:NetworkAttachmentDefinition.v1.k8s.cni.cncf.io:{"namespace":"vm-ns","name":"another-nad"}`,
+			},
 		},
 	} {
 		x.Run(t)
