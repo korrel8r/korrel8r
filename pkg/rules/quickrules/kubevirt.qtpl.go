@@ -2004,6 +2004,7 @@ func DataVolumeToImporterPod(o interface{}) string {
 }
 
 // # VmToNetAttachDef finds NetworkAttachmentDefinitions referenced by a VirtualMachine.
+// # Network names may be unqualified or use the namespace/name form.
 // name: VmToNetAttachDef
 // start:
 //   domain: k8s
@@ -2013,100 +2014,94 @@ func DataVolumeToImporterPod(o interface{}) string {
 //   classes: [NetworkAttachmentDefinition.k8s.cni.cncf.io]
 //
 
-//line kubevirt.qtpl:514
+//line kubevirt.qtpl:515
 func StreamVmToNetAttachDef(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:514
+//line kubevirt.qtpl:515
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:516
+//line kubevirt.qtpl:517
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	networks := mapSlice(obj["spec"].(map[string]any)["template"].(map[string]any)["spec"].(map[string]any), "networks")
 
-//line kubevirt.qtpl:519
+//line kubevirt.qtpl:520
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:520
+//line kubevirt.qtpl:521
 	for _, n := range networks {
-//line kubevirt.qtpl:520
+//line kubevirt.qtpl:521
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:521
+//line kubevirt.qtpl:522
 		net := n.(map[string]any)
 
-//line kubevirt.qtpl:521
+//line kubevirt.qtpl:522
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:522
+//line kubevirt.qtpl:523
 		if m, ok := net["multus"].(map[string]any); ok {
-//line kubevirt.qtpl:522
-			qw422016.N().S(`
-`)
-//line kubevirt.qtpl:523
-			netName := m["networkName"].(string)
-
 //line kubevirt.qtpl:523
 			qw422016.N().S(`
 `)
-//line kubevirt.qtpl:524
-			if !strings.Contains(netName, "/") {
-//line kubevirt.qtpl:524
-				qw422016.N().S(`
-k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":`)
 //line kubevirt.qtpl:525
-				qw422016.N().Q(ns)
-//line kubevirt.qtpl:525
-				qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:525
-				qw422016.N().Q(netName)
-//line kubevirt.qtpl:525
-				qw422016.N().S(`}
-`)
-//line kubevirt.qtpl:526
+			networkNamespace, networkName, qualified := strings.Cut(m["networkName"].(string), "/")
+			if !qualified {
+				networkName, networkNamespace = networkNamespace, ns
 			}
-//line kubevirt.qtpl:526
+
+//line kubevirt.qtpl:529
 			qw422016.N().S(`
+k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":`)
+//line kubevirt.qtpl:530
+			qw422016.N().Q(networkNamespace)
+//line kubevirt.qtpl:530
+			qw422016.N().S(`,"name":`)
+//line kubevirt.qtpl:530
+			qw422016.N().Q(networkName)
+//line kubevirt.qtpl:530
+			qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:527
+//line kubevirt.qtpl:531
 		}
-//line kubevirt.qtpl:527
+//line kubevirt.qtpl:531
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:528
+//line kubevirt.qtpl:532
 	}
-//line kubevirt.qtpl:528
+//line kubevirt.qtpl:532
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 }
 
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 func WriteVmToNetAttachDef(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	StreamVmToNetAttachDef(qw422016, o)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 }
 
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 func VmToNetAttachDef(o interface{}) string {
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	WriteVmToNetAttachDef(qb422016, o)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 	return qs422016
-//line kubevirt.qtpl:529
+//line kubevirt.qtpl:533
 }
 
 // # VmiToNetAttachDef finds NetworkAttachmentDefinitions referenced by a VirtualMachineInstance.
+// # Network names may be unqualified or use the namespace/name form.
 // name: VmiToNetAttachDef
 // start:
 //   domain: k8s
@@ -2116,97 +2111,90 @@ func VmToNetAttachDef(o interface{}) string {
 //   classes: [NetworkAttachmentDefinition.k8s.cni.cncf.io]
 //
 
-//line kubevirt.qtpl:540
+//line kubevirt.qtpl:545
 func StreamVmiToNetAttachDef(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:540
+//line kubevirt.qtpl:545
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:542
+//line kubevirt.qtpl:547
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	networks := mapSlice(obj["spec"].(map[string]any), "networks")
 
-//line kubevirt.qtpl:545
+//line kubevirt.qtpl:550
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:546
+//line kubevirt.qtpl:551
 	for _, n := range networks {
-//line kubevirt.qtpl:546
+//line kubevirt.qtpl:551
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:547
+//line kubevirt.qtpl:552
 		net := n.(map[string]any)
 
-//line kubevirt.qtpl:547
+//line kubevirt.qtpl:552
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:548
+//line kubevirt.qtpl:553
 		if m, ok := net["multus"].(map[string]any); ok {
-//line kubevirt.qtpl:548
+//line kubevirt.qtpl:553
 			qw422016.N().S(`
 `)
-//line kubevirt.qtpl:549
-			netName := m["networkName"].(string)
-
-//line kubevirt.qtpl:549
-			qw422016.N().S(`
-`)
-//line kubevirt.qtpl:550
-			if !strings.Contains(netName, "/") {
-//line kubevirt.qtpl:550
-				qw422016.N().S(`
-k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":`)
-//line kubevirt.qtpl:551
-				qw422016.N().Q(ns)
-//line kubevirt.qtpl:551
-				qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:551
-				qw422016.N().Q(netName)
-//line kubevirt.qtpl:551
-				qw422016.N().S(`}
-`)
-//line kubevirt.qtpl:552
+//line kubevirt.qtpl:555
+			networkNamespace, networkName, qualified := strings.Cut(m["networkName"].(string), "/")
+			if !qualified {
+				networkName, networkNamespace = networkNamespace, ns
 			}
-//line kubevirt.qtpl:552
+
+//line kubevirt.qtpl:559
 			qw422016.N().S(`
+k8s:NetworkAttachmentDefinition.k8s.cni.cncf.io:{"namespace":`)
+//line kubevirt.qtpl:560
+			qw422016.N().Q(networkNamespace)
+//line kubevirt.qtpl:560
+			qw422016.N().S(`,"name":`)
+//line kubevirt.qtpl:560
+			qw422016.N().Q(networkName)
+//line kubevirt.qtpl:560
+			qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:553
+//line kubevirt.qtpl:561
 		}
-//line kubevirt.qtpl:553
+//line kubevirt.qtpl:561
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:554
+//line kubevirt.qtpl:562
 	}
-//line kubevirt.qtpl:554
+//line kubevirt.qtpl:562
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 }
 
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 func WriteVmiToNetAttachDef(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	StreamVmiToNetAttachDef(qw422016, o)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 }
 
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 func VmiToNetAttachDef(o interface{}) string {
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	WriteVmiToNetAttachDef(qb422016, o)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 	return qs422016
-//line kubevirt.qtpl:555
+//line kubevirt.qtpl:563
 }
 
 // # VmToSecret finds Secrets referenced by a VirtualMachine's volumes and accessCredentials.
@@ -2219,12 +2207,12 @@ func VmiToNetAttachDef(o interface{}) string {
 //   classes: [Secret]
 //
 
-//line kubevirt.qtpl:566
+//line kubevirt.qtpl:574
 func StreamVmToSecret(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:566
+//line kubevirt.qtpl:574
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:568
+//line kubevirt.qtpl:576
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	tmplSpec := obj["spec"].(map[string]any)["template"].(map[string]any)["spec"].(map[string]any)
@@ -2233,55 +2221,55 @@ func StreamVmToSecret(qw422016 *qt422016.Writer, o interface{}) {
 	names := kvSecretNames(volumes, creds)
 	RequireAll(names)
 
-//line kubevirt.qtpl:575
+//line kubevirt.qtpl:583
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:576
+//line kubevirt.qtpl:584
 	for _, n := range names {
-//line kubevirt.qtpl:576
+//line kubevirt.qtpl:584
 		qw422016.N().S(`
 k8s:Secret:{"namespace":`)
-//line kubevirt.qtpl:577
+//line kubevirt.qtpl:585
 		qw422016.N().Q(ns)
-//line kubevirt.qtpl:577
+//line kubevirt.qtpl:585
 		qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:577
+//line kubevirt.qtpl:585
 		qw422016.N().Q(n)
-//line kubevirt.qtpl:577
+//line kubevirt.qtpl:585
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:578
+//line kubevirt.qtpl:586
 	}
-//line kubevirt.qtpl:578
+//line kubevirt.qtpl:586
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 }
 
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 func WriteVmToSecret(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	StreamVmToSecret(qw422016, o)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 }
 
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 func VmToSecret(o interface{}) string {
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	WriteVmToSecret(qb422016, o)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 	return qs422016
-//line kubevirt.qtpl:579
+//line kubevirt.qtpl:587
 }
 
 // # VmiToSecret finds Secrets referenced by a VirtualMachineInstance's volumes.
@@ -2294,12 +2282,12 @@ func VmToSecret(o interface{}) string {
 //   classes: [Secret]
 //
 
-//line kubevirt.qtpl:590
+//line kubevirt.qtpl:598
 func StreamVmiToSecret(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:590
+//line kubevirt.qtpl:598
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:592
+//line kubevirt.qtpl:600
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	volumes := mapSlice(obj["spec"].(map[string]any), "volumes")
@@ -2307,55 +2295,55 @@ func StreamVmiToSecret(qw422016 *qt422016.Writer, o interface{}) {
 	names := kvSecretNames(volumes, creds)
 	RequireAll(names)
 
-//line kubevirt.qtpl:598
+//line kubevirt.qtpl:606
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:599
+//line kubevirt.qtpl:607
 	for _, n := range names {
-//line kubevirt.qtpl:599
+//line kubevirt.qtpl:607
 		qw422016.N().S(`
 k8s:Secret:{"namespace":`)
-//line kubevirt.qtpl:600
+//line kubevirt.qtpl:608
 		qw422016.N().Q(ns)
-//line kubevirt.qtpl:600
+//line kubevirt.qtpl:608
 		qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:600
+//line kubevirt.qtpl:608
 		qw422016.N().Q(n)
-//line kubevirt.qtpl:600
+//line kubevirt.qtpl:608
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:601
+//line kubevirt.qtpl:609
 	}
-//line kubevirt.qtpl:601
+//line kubevirt.qtpl:609
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 }
 
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 func WriteVmiToSecret(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	StreamVmiToSecret(qw422016, o)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 }
 
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 func VmiToSecret(o interface{}) string {
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	WriteVmiToSecret(qb422016, o)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 	return qs422016
-//line kubevirt.qtpl:602
+//line kubevirt.qtpl:610
 }
 
 // # VmToConfigMap finds ConfigMaps referenced by a VirtualMachine's volumes.
@@ -2368,67 +2356,67 @@ func VmiToSecret(o interface{}) string {
 //   classes: [ConfigMap]
 //
 
-//line kubevirt.qtpl:613
+//line kubevirt.qtpl:621
 func StreamVmToConfigMap(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:613
+//line kubevirt.qtpl:621
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:615
+//line kubevirt.qtpl:623
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	volumes := mapSlice(obj["spec"].(map[string]any)["template"].(map[string]any)["spec"].(map[string]any), "volumes")
 	names := kvConfigMapNames(volumes)
 	RequireAll(names)
 
-//line kubevirt.qtpl:620
+//line kubevirt.qtpl:628
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:621
+//line kubevirt.qtpl:629
 	for _, n := range names {
-//line kubevirt.qtpl:621
+//line kubevirt.qtpl:629
 		qw422016.N().S(`
 k8s:ConfigMap:{"namespace":`)
-//line kubevirt.qtpl:622
+//line kubevirt.qtpl:630
 		qw422016.N().Q(ns)
-//line kubevirt.qtpl:622
+//line kubevirt.qtpl:630
 		qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:622
+//line kubevirt.qtpl:630
 		qw422016.N().Q(n)
-//line kubevirt.qtpl:622
+//line kubevirt.qtpl:630
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:623
+//line kubevirt.qtpl:631
 	}
-//line kubevirt.qtpl:623
+//line kubevirt.qtpl:631
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 }
 
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 func WriteVmToConfigMap(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	StreamVmToConfigMap(qw422016, o)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 }
 
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 func VmToConfigMap(o interface{}) string {
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	WriteVmToConfigMap(qb422016, o)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 	return qs422016
-//line kubevirt.qtpl:624
+//line kubevirt.qtpl:632
 }
 
 // # VmiToConfigMap finds ConfigMaps referenced by a VirtualMachineInstance's volumes.
@@ -2441,67 +2429,67 @@ func VmToConfigMap(o interface{}) string {
 //   classes: [ConfigMap]
 //
 
-//line kubevirt.qtpl:635
+//line kubevirt.qtpl:643
 func StreamVmiToConfigMap(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:635
+//line kubevirt.qtpl:643
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:637
+//line kubevirt.qtpl:645
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	volumes := mapSlice(obj["spec"].(map[string]any), "volumes")
 	names := kvConfigMapNames(volumes)
 	RequireAll(names)
 
-//line kubevirt.qtpl:642
+//line kubevirt.qtpl:650
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:643
+//line kubevirt.qtpl:651
 	for _, n := range names {
-//line kubevirt.qtpl:643
+//line kubevirt.qtpl:651
 		qw422016.N().S(`
 k8s:ConfigMap:{"namespace":`)
-//line kubevirt.qtpl:644
+//line kubevirt.qtpl:652
 		qw422016.N().Q(ns)
-//line kubevirt.qtpl:644
+//line kubevirt.qtpl:652
 		qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:644
+//line kubevirt.qtpl:652
 		qw422016.N().Q(n)
-//line kubevirt.qtpl:644
+//line kubevirt.qtpl:652
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:645
+//line kubevirt.qtpl:653
 	}
-//line kubevirt.qtpl:645
+//line kubevirt.qtpl:653
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 }
 
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 func WriteVmiToConfigMap(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	StreamVmiToConfigMap(qw422016, o)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 }
 
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 func VmiToConfigMap(o interface{}) string {
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	WriteVmiToConfigMap(qb422016, o)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 	return qs422016
-//line kubevirt.qtpl:646
+//line kubevirt.qtpl:654
 }
 
 // # VmToServiceAccount finds ServiceAccounts referenced by a VirtualMachine's volumes.
@@ -2514,81 +2502,81 @@ func VmiToConfigMap(o interface{}) string {
 //   classes: [ServiceAccount]
 //
 
-//line kubevirt.qtpl:657
+//line kubevirt.qtpl:665
 func StreamVmToServiceAccount(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:657
+//line kubevirt.qtpl:665
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:659
+//line kubevirt.qtpl:667
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	volumes := mapSlice(obj["spec"].(map[string]any)["template"].(map[string]any)["spec"].(map[string]any), "volumes")
 
-//line kubevirt.qtpl:662
+//line kubevirt.qtpl:670
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:663
+//line kubevirt.qtpl:671
 	for _, v := range volumes {
-//line kubevirt.qtpl:663
+//line kubevirt.qtpl:671
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:664
+//line kubevirt.qtpl:672
 		vol := v.(map[string]any)
 
-//line kubevirt.qtpl:664
+//line kubevirt.qtpl:672
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:665
+//line kubevirt.qtpl:673
 		if sa, ok := vol["serviceAccount"].(map[string]any); ok {
-//line kubevirt.qtpl:665
+//line kubevirt.qtpl:673
 			qw422016.N().S(`
 k8s:ServiceAccount:{"namespace":`)
-//line kubevirt.qtpl:666
+//line kubevirt.qtpl:674
 			qw422016.N().Q(ns)
-//line kubevirt.qtpl:666
+//line kubevirt.qtpl:674
 			qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:666
+//line kubevirt.qtpl:674
 			qw422016.N().Q(sa["serviceAccountName"].(string))
-//line kubevirt.qtpl:666
+//line kubevirt.qtpl:674
 			qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:667
+//line kubevirt.qtpl:675
 		}
-//line kubevirt.qtpl:667
+//line kubevirt.qtpl:675
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:668
+//line kubevirt.qtpl:676
 	}
-//line kubevirt.qtpl:668
+//line kubevirt.qtpl:676
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 }
 
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 func WriteVmToServiceAccount(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	StreamVmToServiceAccount(qw422016, o)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 }
 
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 func VmToServiceAccount(o interface{}) string {
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	WriteVmToServiceAccount(qb422016, o)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 	return qs422016
-//line kubevirt.qtpl:669
+//line kubevirt.qtpl:677
 }
 
 // # VmiToServiceAccount finds ServiceAccounts referenced by a VirtualMachineInstance's volumes.
@@ -2601,81 +2589,81 @@ func VmToServiceAccount(o interface{}) string {
 //   classes: [ServiceAccount]
 //
 
-//line kubevirt.qtpl:680
+//line kubevirt.qtpl:688
 func StreamVmiToServiceAccount(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:680
+//line kubevirt.qtpl:688
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:682
+//line kubevirt.qtpl:690
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	volumes := mapSlice(obj["spec"].(map[string]any), "volumes")
 
-//line kubevirt.qtpl:685
+//line kubevirt.qtpl:693
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:686
+//line kubevirt.qtpl:694
 	for _, v := range volumes {
-//line kubevirt.qtpl:686
+//line kubevirt.qtpl:694
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:687
+//line kubevirt.qtpl:695
 		vol := v.(map[string]any)
 
-//line kubevirt.qtpl:687
+//line kubevirt.qtpl:695
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:688
+//line kubevirt.qtpl:696
 		if sa, ok := vol["serviceAccount"].(map[string]any); ok {
-//line kubevirt.qtpl:688
+//line kubevirt.qtpl:696
 			qw422016.N().S(`
 k8s:ServiceAccount:{"namespace":`)
-//line kubevirt.qtpl:689
+//line kubevirt.qtpl:697
 			qw422016.N().Q(ns)
-//line kubevirt.qtpl:689
+//line kubevirt.qtpl:697
 			qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:689
+//line kubevirt.qtpl:697
 			qw422016.N().Q(sa["serviceAccountName"].(string))
-//line kubevirt.qtpl:689
+//line kubevirt.qtpl:697
 			qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:690
+//line kubevirt.qtpl:698
 		}
-//line kubevirt.qtpl:690
+//line kubevirt.qtpl:698
 		qw422016.N().S(`
 `)
-//line kubevirt.qtpl:691
+//line kubevirt.qtpl:699
 	}
-//line kubevirt.qtpl:691
+//line kubevirt.qtpl:699
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 }
 
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 func WriteVmiToServiceAccount(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	StreamVmiToServiceAccount(qw422016, o)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 }
 
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 func VmiToServiceAccount(o interface{}) string {
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	WriteVmiToServiceAccount(qb422016, o)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 	return qs422016
-//line kubevirt.qtpl:692
+//line kubevirt.qtpl:700
 }
 
 // # VmToInstancetype finds the instancetype or cluster instancetype for a VirtualMachine.
@@ -2687,77 +2675,77 @@ func VmiToServiceAccount(o interface{}) string {
 //   domain: k8s
 //
 
-//line kubevirt.qtpl:702
+//line kubevirt.qtpl:710
 func StreamVmToInstancetype(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:702
+//line kubevirt.qtpl:710
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:704
+//line kubevirt.qtpl:712
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	it := obj["spec"].(map[string]any)["instancetype"].(map[string]any)
 	name := Require(it["name"].(string))
 	kind, _ := it["kind"].(string)
 
-//line kubevirt.qtpl:709
+//line kubevirt.qtpl:717
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:710
+//line kubevirt.qtpl:718
 	if kind == "VirtualMachineInstancetype" {
-//line kubevirt.qtpl:710
+//line kubevirt.qtpl:718
 		qw422016.N().S(`
 k8s:VirtualMachineInstancetype.instancetype.kubevirt.io:{"namespace":`)
-//line kubevirt.qtpl:711
+//line kubevirt.qtpl:719
 		qw422016.N().Q(ns)
-//line kubevirt.qtpl:711
+//line kubevirt.qtpl:719
 		qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:711
+//line kubevirt.qtpl:719
 		qw422016.N().Q(name)
-//line kubevirt.qtpl:711
+//line kubevirt.qtpl:719
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:712
+//line kubevirt.qtpl:720
 	} else {
-//line kubevirt.qtpl:712
+//line kubevirt.qtpl:720
 		qw422016.N().S(`
 k8s:VirtualMachineClusterInstancetype.instancetype.kubevirt.io:{"name":`)
-//line kubevirt.qtpl:713
+//line kubevirt.qtpl:721
 		qw422016.N().Q(name)
-//line kubevirt.qtpl:713
+//line kubevirt.qtpl:721
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:714
+//line kubevirt.qtpl:722
 	}
-//line kubevirt.qtpl:714
+//line kubevirt.qtpl:722
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 }
 
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 func WriteVmToInstancetype(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	StreamVmToInstancetype(qw422016, o)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 }
 
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 func VmToInstancetype(o interface{}) string {
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	WriteVmToInstancetype(qb422016, o)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 	return qs422016
-//line kubevirt.qtpl:715
+//line kubevirt.qtpl:723
 }
 
 // # VmToPreference finds the preference or cluster preference for a VirtualMachine.
@@ -2769,75 +2757,75 @@ func VmToInstancetype(o interface{}) string {
 //   domain: k8s
 //
 
-//line kubevirt.qtpl:725
+//line kubevirt.qtpl:733
 func StreamVmToPreference(qw422016 *qt422016.Writer, o interface{}) {
-//line kubevirt.qtpl:725
+//line kubevirt.qtpl:733
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:727
+//line kubevirt.qtpl:735
 	obj, _, ns, _, _ := k8sMetadata(o)
 	RequireAll(ns)
 	pref := obj["spec"].(map[string]any)["preference"].(map[string]any)
 	name := Require(pref["name"].(string))
 	kind, _ := pref["kind"].(string)
 
-//line kubevirt.qtpl:732
+//line kubevirt.qtpl:740
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:733
+//line kubevirt.qtpl:741
 	if kind == "VirtualMachinePreference" {
-//line kubevirt.qtpl:733
+//line kubevirt.qtpl:741
 		qw422016.N().S(`
 k8s:VirtualMachinePreference.instancetype.kubevirt.io:{"namespace":`)
-//line kubevirt.qtpl:734
+//line kubevirt.qtpl:742
 		qw422016.N().Q(ns)
-//line kubevirt.qtpl:734
+//line kubevirt.qtpl:742
 		qw422016.N().S(`,"name":`)
-//line kubevirt.qtpl:734
+//line kubevirt.qtpl:742
 		qw422016.N().Q(name)
-//line kubevirt.qtpl:734
+//line kubevirt.qtpl:742
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:735
+//line kubevirt.qtpl:743
 	} else {
-//line kubevirt.qtpl:735
+//line kubevirt.qtpl:743
 		qw422016.N().S(`
 k8s:VirtualMachineClusterPreference.instancetype.kubevirt.io:{"name":`)
-//line kubevirt.qtpl:736
+//line kubevirt.qtpl:744
 		qw422016.N().Q(name)
-//line kubevirt.qtpl:736
+//line kubevirt.qtpl:744
 		qw422016.N().S(`}
 `)
-//line kubevirt.qtpl:737
+//line kubevirt.qtpl:745
 	}
-//line kubevirt.qtpl:737
+//line kubevirt.qtpl:745
 	qw422016.N().S(`
 `)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 }
 
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 func WriteVmToPreference(qq422016 qtio422016.Writer, o interface{}) {
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	qw422016 := qt422016.AcquireWriter(qq422016)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	StreamVmToPreference(qw422016, o)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	qt422016.ReleaseWriter(qw422016)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 }
 
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 func VmToPreference(o interface{}) string {
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	qb422016 := qt422016.AcquireByteBuffer()
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	WriteVmToPreference(qb422016, o)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	qs422016 := string(qb422016.B)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	qt422016.ReleaseByteBuffer(qb422016)
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 	return qs422016
-//line kubevirt.qtpl:738
+//line kubevirt.qtpl:746
 }
